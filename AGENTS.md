@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **分類與適用地區**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="SA"`（Saudi Arabia）。
+- **核心業務邏輯**：沙烏地阿拉伯外籍家庭與個人年度居留費用試算（家屬人頭費 SAR 400/月/位、Iqama 核發與續期 SAR 650/年或家務移工 SAR 600/年、Maktab Al-Amal 工作證 SAR 100/年 + SAR 800/700/月含小微企業減免、單次/多次出入境簽證），並依沙烏地《勞動法》第 40 條拆分「個人自付（Absher / SADAD）」與「雇主法定負擔（Qiwa / Muqeem）」。
+- **語系豁免（Beta）**：現行 `v001 · Beta` 採 `[ar, en]` 雙語介面（首選不支援自動回退 `en`，`ar` 啟用 `dir="rtl"`）；`tools/directory-names.json` 已填齊全部 18 語系。摘 `Beta` 轉正前須補齊全 18 語系 UI 與過 `PERSONA-QA.md`。
+- **數值與日期安全**：所有金額採整數 halalas（1 SAR = 100 halalas）運算確保零尾差守恆；季度付款期程與 `LAW_META.reviewDue` 判定採 `Date.UTC()` 免疫 DST。

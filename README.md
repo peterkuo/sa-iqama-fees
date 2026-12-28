@@ -1,32 +1,25 @@
-# sa-iqama-fees
+# Saudi Iqama & Dependent Fee (`sa-iqama-fees`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+> **Region-locked `(A)` tool (`data-region="SA"`) · `v001 · Beta`**
+> **More apps:** [TaiOne Web Apps Catalog](https://peterkuo.github.io/webApps/)
 
-## Page views
+An offline-first budget planner for Saudi Arabia expat families and sponsors. It calculates statutory Saudi residency fees in exact integer halalas (`1 SAR = 100 halalas`) and separates **Employee Out-of-Pocket (Absher / SADAD)** from **Employer Statutory Obligations (Saudi Labor Law Art. 40 via Qiwa / Muqeem)**.
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/sa-iqama-fees/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## What It Calculates (2025–2026 Schedule)
 
-## Updates and offline use
+- **Dependent Levy (`المقابل المالي للمرافقين`)**: SAR 400 / month per dependent (3 / 6 / 9 / 12-month billing periods, plus quarterly SADAD savings breakdown).
+- **Iqama Issuance / Renewal (`هوية مقيم`)**: SAR 650 / year for private-sector workers (employer-paid under Art. 40) or SAR 600 / year for domestic workers.
+- **Maktab Al-Amal Work Permit (`رخصة العمل / قوى`)**: SAR 100 / year license + SAR 800 / month (or SAR 700 / month when Saudis ≥ expats, or SAR 0 / month for exempt small establishments).
+- **Exit / Re-entry Visa (`تأشيرة خروج وعودة`)**: Single trip (SAR 200 for 2 months + SAR 100 / extra month) and Multiple trips (SAR 500 for 3 months + SAR 200 / extra month), split between worker and dependents.
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+## Privacy, Offline Use & Formats
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
+- **100% local in your browser**: Zero server uploads, zero accounts, zero runtime CDN dependencies.
+- **Bilingual (`ar` / `en`)**: Supports RTL Arabic (`dir="rtl"`) and English; `#language` and `#share` sit inside Help (`?`).
+- **Printable A4 & CSV**: Clean `@media print` A4 statement with UTC-safe quarterly installment dates, plus UTF-8 BOM CSV export with formula-injection protection.
+- **Single-file offline HTML**: Press `Ctrl+S` / `⌘S` or use **? → Download offline HTML**.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+## Development & Verification
 
 ```sh
 node tools/prepare-preview.mjs
@@ -34,12 +27,6 @@ node --test tools/verify.mjs
 node tools/preview.mjs
 ```
 
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
+## Author & License
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+Written under the pen name **TaiOne**. [MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)

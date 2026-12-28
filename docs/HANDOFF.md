@@ -1,41 +1,55 @@
 # sa-iqama-fees 接手紀錄
 
-## 施工前查核與適用條件
+## 專案基本資訊與狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案資料夾 / Slug**：`sa-iqama-fees`
+- **顯示名稱**：Saudi Iqama & Dependent Fee（中文：沙烏地 Iqama 與家屬人頭費）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="SA"`（Saudi Arabia）
+- **目前版號**：`v001 · Beta`（`version.js`: `const RELEASE = 'v001';`）
+- **發布狀態**：**已完成本機 `git commit` 與 Local 清單登記，待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（未執行 `gh repo create` 或 `git push`）。
+- **獨立評審團 2.1 最終分數**：**93 / 100**（零 P0 / P1，7/7 合規底線全綠；審查報告 3 項 P2 建議已於提交前全數修繕並複驗通過）。
 
-## 預覽編號
+## 硬防線與雙端實測證據
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `node --test tools/verify.mjs`：20/20 Pass（含 `LAW_META`、整數 halalas 零尾差守恆、`Date.UTC()` 月底夾緊、跨年度 `reviewDue` 判定、CSV 公式注入防護、18 語 `directory-names.json`、離線單檔外連白名單、SW 一致性）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs sa-iqama-fees --strict`：**0 error / 0 warning**。
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sa-iqama-fees`：**8/8 gates PASS**。
+- **無頭實機截圖與版面量測（`1280×800` 與 `390×844` EN/AR RTL）**：
+  - 桌機 `1280×800` (EN)：`headerHeight=44px`、`shRatio=1.05`、`overflowX=false`。
+  - 手機 `390×844` (EN Calculator)：`headerHeight=44px`、`shRatio=1.24`、`overflowX=false`。
+  - 手機 `390×844` (EN Breakdown)：`headerHeight=44px`、`shRatio=1.25`、`overflowX=false`。
+  - 手機 `390×844` (AR RTL)：`dir=rtl`、`headerHeight=44px`、`shRatio=1.17`、`overflowX=false`。
+- **尚未測試項目（待正式站上線後補測）**：iOS Safari / Android Chrome 實機「加入主畫面」安裝、實機系統列印輸出。
 
-## 歷史版本
+## 法規參數與 `LAW_META` 紀錄
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- `LAW_META = { region: 'SA', taxYear: '2025-2026', effectiveFrom: '2025-01-01', reviewDue: '2027-01-01', authority: 'Jawazat (General Directorate of Passports) & HRSD / Qiwa', officialUrl: 'https://www.hrsd.gov.sa/' }`
+- 跨年度黃條：`#lawReviewBanner` 於 `2026-12-28` 預設隱藏，進入 `2027-01-01`（UTC）後自動顯示提醒並維持開放試算。
 
-## 正式站瀏覽統計
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 使用 taione 的 GoatCounter，限定正式站 /sa-iqama-fees/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+| 語系 | 公開名稱 (`directory-names.json`) | 一句話簡介草稿 |
+| --- | --- | --- |
+| `en` | Saudi Iqama & Dependent Fee | Estimate Saudi expat family dependent fees (SAR 400/mo), Iqama renewal, Maktab Al-Amal, and exit/re-entry visas with Labor Law Art. 40 split. |
+| `zh-TW` | 沙烏地 Iqama 與家屬人頭費 | 試算沙烏地阿拉伯外籍家屬人頭費（每月 400 SAR）、Iqama 續期、勞動部工作證與出入境簽證，清楚區分個人與雇主負擔。 |
+| `zh-CN` | 沙特 Iqama 与家属人头费 | 试算沙特阿拉伯外籍家属人头费（每月 400 SAR）、Iqama 续期、劳动部工作证与出入境签证，清楚区分个人与雇主承担部分。 |
+| `ja` | サウジ居留証・扶養家族費用 | サウジアラビアの扶養家族費（月額400 SAR）・イカーマ更新・労働許可・出入国ビザの年間予算と雇用主負担分をローカルで試算します。 |
+| `ko` | 사우디 이카마·가족 체류비 | 사우디아라비아 부양가족 수수료(월 400 SAR), 이카마 갱신, 노동허가 및 출입국 비자 비용과 고용주 부담분을 오프라인으로 계산합니다. |
+| `es` | Tasas de Iqama y dependientes (Arabia Saudí) | Calcula en Arabia Saudí las tasas de dependientes (400 SAR/mes), renovación de Iqama, Maktab Al-Amal y visados de salida/reentrada según el Art. 40. |
+| `pt` | Taxas de Iqama e dependentes (Arábia Saudita) | Estime na Arábia Saudita a taxa de dependentes (400 SAR/mês), renovação de Iqama, Maktab Al-Amal e vistos de saída/reentrada com divisão pelo Art. 40. |
+| `fr` | Frais d'Iqama et dépendants (Arabie saoudite) | Estimez en Arabie saoudite la taxe des dépendants (400 SAR/mois), le renouvellement d'Iqama, Maktab Al-Amal et les visas sortie/retour selon l'art. 40. |
+| `de` | Saudi Iqama & Angehörigengebühr | Berechnen Sie in Saudi-Arabien Angehörigengebühren (400 SAR/Monat), Iqama-Verlängerung, Maktab Al-Amal und Aus-/Wiedereinreisevisa nach Art. 40. |
+| `it` | Tariffe Iqama e familiari (Arabia Saudita) | Calcola in Arabia Saudita la tassa familiari (400 SAR/mese), rinnovo Iqama, Maktab Al-Amal e visti uscita/rientro con riparto Art. 40. |
+| `ru` | Сборы Икамы и иждивенцев (Саудовская Аравия) | Расчёт сборов за иждивенцев (400 SAR/мес), продления Икамы, разрешения на работу и выездных виз в Саудовской Аравии по ст. 40 Трудового закона. |
+| `tr` | Suudi İkame ve Aile Harcı | Suudi Arabistan'da aile harcı (aylık 400 SAR), İkame yenileme, Maktab Al-Amal ve çıkış/dönüş vizesi bütçesini 40. madde işveren payıyla hesaplayın. |
+| `ar` | رسوم الإقامة والمرافقين (السعودية) | احسب المقابل المالي للمرافقين (400 ر.س شهريًا) ورسوم الإقامة ورخصة العمل وتأشيرة الخروج والعودة في السعودية مع تقسيم المادة 40 محليًا. |
+| `hi` | सऊदी इक़ामा और आश्रित शुल्क | सऊदी अरब में आश्रित शुल्क (400 SAR/माह), इक़ामा नवीनीकरण, मकतब अल-अमल और एग्ज़िट/री-एंट्री वीज़ा बजट का श्रम कानून अनुच्छेद 40 के अनुसार आकलन करें। |
+| `bn` | সৌদি ইকামা ও নির্ভরশীল ফি | সৌদি আরবে নির্ভরশীল ফি (মাসে ৪০০ SAR), ইকামা নবায়ন, মাকতাব আল-আমাল ও এক্সিট/রি-এন্ট্রি ভিসার খরচ শ্রম আইনের ৪০ ধারা অনুযায়ী হিসাব করুন। |
+| `id` | Biaya Iqama & Tanggungan Saudi | Hitung anggaran biaya tanggungan (400 SAR/bulan), perpanjangan Iqama, Maktab Al-Amal, dan visa keluar-masuk Arab Saudi sesuai Pasal 40. |
+| `vi` | Phí Iqama & người phụ thuộc (Ả Rập Xê Út) | Ước tính phí người phụ thuộc (400 SAR/tháng), gia hạn Iqama, giấy phép Maktab Al-Amal và visa xuất nhập cảnh Ả Rập Xê Út theo Điều 40. |
+| `th` | ค่าธรรมเนียมอิกอมะห์และผู้ติดตาม (ซาอุดีอาระเบีย) | คำนวณค่าธรรมเนียมผู้ติดตาม (400 SAR/เดือน) ต่ออายุอิกอมะห์ ใบอนุญาตทำงาน และวีซ่าเข้า-ออกซาอุดีอาระเบีย พร้อมแยกส่วนนายจ้างตามมาตรา 40 |
 
-## 共用測試清單
+## 後續交接與轉正待辦
 
-依 webapp-kit 的 publishing.md 把 sa-iqama-fees 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **GH 發布員**：執行建倉、啟用 Pages、線上實測並依產線批次回報 / 投遞 `directory-queue`。
+- **未來摘 `Beta` 轉正式版前**：補齊 `locales.js` 全 18 語系 UI 並通過 `PERSONA-QA.md` 黑盒驗收。

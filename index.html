@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-region="SA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="sa-iqama-fees — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="Saudi Arabia Iqama &amp; Dependent Fee budget calculator: Dependent Levy (SAR 400/month), Iqama issuance/renewal, Maktab Al-Amal fee, and Exit/Re-entry Visa with Labor Law Art. 40 split. 100% local &amp; offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sa-iqama-fees">
-  <meta property="og:description" content="sa-iqama-fees — a simple offline counter for phones, tablets and desktops.">
-  <title>sa-iqama-fees</title>
+  <meta property="og:title" content="Saudi Iqama &amp; Dependent Fee (SA)">
+  <meta property="og:description" content="Plan your Saudi expat family annual residency budget: Dependent Levy (SAR 400/mo), Iqama, Maktab Al-Amal, and Exit/Re-entry Visa with Art. 40 employer/employee split.">
+  <title>Saudi Iqama &amp; Dependent Fee</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,330 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">sa-iqama-fees</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="fatalMessage">An unexpected error occurred. Your local inputs remain safe.</span>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset &amp; Reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">Saudi Iqama &amp; Dependent Fee</strong>
+        <div class="brand-sub">
+          <span class="region-pill" dir="ltr" data-text="regionBadge">SA · KSA</span>
+          <small class="meta-line" dir="ltr"><span id="version">v001</span><span data-text="betaTag">· Beta</span><span data-text="byline">by TaiOne</span></small>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden data-text="reviewDueBanner"></div>
+
+    <section id="mobileSummaryStrip" class="mobile-strip" aria-label="Live summary">
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileOutLabel">You pay</span>
+        <strong id="stripOutVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileMonthlyLabel">Monthly save</span>
+        <strong id="stripMonthlyVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileEmpLabel">Employer</span>
+        <strong id="stripEmpVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <nav id="viewTabs" class="view-tabs" role="tablist" aria-label="Sections">
+      <button id="tabCalc" type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabBreakdown" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Breakdown &amp; Print</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="col-calc is-active" aria-labelledby="tabCalc">
+        <div class="preset-bar">
+          <div class="preset-group" role="group" aria-label="Scenarios">
+            <button type="button" class="chip-btn" data-scenario="single" data-text="presetSingle">Single Worker</button>
+            <button type="button" class="chip-btn is-selected" data-scenario="family2" data-text="presetFamily2">Family (2 Dep.)</button>
+            <button type="button" class="chip-btn" data-scenario="family4multi" data-text="presetFamily4">Family (4 + Multi)</button>
+          </div>
+          <button id="resetBtn" type="button" class="reset-btn" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="card">
+          <h1 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-text="secFamily">1. Family &amp; Renewal Period</span>
+          </h1>
+
+          <div class="field-row">
+            <div class="field-info">
+              <label for="dependentsInput" class="field-label" data-text="dependentsLabel">Sponsored dependents (spouse &amp; children)</label>
+              <p class="field-hint" data-text="dependentsHint">SAR 400 / month per dependent (Absher / SADAD)</p>
+            </div>
+            <div class="stepper" dir="ltr">
+              <button id="depMinusBtn" type="button" class="step-btn" aria-label="Decrease dependents">−</button>
+              <input id="dependentsInput" type="number" min="0" max="20" step="1" value="2" size="1" inputmode="numeric">
+              <button id="depPlusBtn" type="button" class="step-btn" aria-label="Increase dependents">+</button>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <span class="field-label" data-text="periodLabel">Renewal / payment period</span>
+            <div class="seg-group" role="group" aria-label="Renewal period">
+              <button type="button" class="seg-btn" data-period="3" data-text="months3">3 mo</button>
+              <button type="button" class="seg-btn" data-period="6" data-text="months6">6 mo</button>
+              <button type="button" class="seg-btn" data-period="9" data-text="months9">9 mo</button>
+              <button type="button" class="seg-btn is-selected" data-period="12" data-text="months12">12 mo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+            </svg>
+            <span data-text="secVisa">2. Exit &amp; Re-entry Visa</span>
+          </h2>
+
+          <div class="field-stack">
+            <span class="field-label" data-text="visaTypeLabel">Visa type</span>
+            <div class="seg-group seg-3" role="group" aria-label="Visa type">
+              <button type="button" class="seg-btn" data-visa="none" data-text="visaNone">None</button>
+              <button type="button" class="seg-btn is-selected" data-visa="single" data-text="visaSingle">Single (200 SAR)</button>
+              <button type="button" class="seg-btn" data-visa="multiple" data-text="visaMultiple">Multiple (500 SAR)</button>
+            </div>
+            <p id="visaRuleHint" class="field-hint" data-text="visaMonthsHintSingle">SAR 200 for 2 mo + SAR 100 / extra mo</p>
+          </div>
+
+          <div id="visaDetailsWrap" class="visa-details">
+            <div class="field-row">
+              <label for="visaMonthsInput" class="field-label" data-text="visaMonthsLabel">Visa duration (months)</label>
+              <div class="stepper" dir="ltr">
+                <button id="visaMoMinusBtn" type="button" class="step-btn" aria-label="Decrease visa months">−</button>
+                <input id="visaMonthsInput" type="number" min="2" max="12" step="1" value="2" size="1" inputmode="numeric">
+                <button id="visaMoPlusBtn" type="button" class="step-btn" aria-label="Increase visa months">+</button>
+              </div>
+            </div>
+
+            <div class="visa-travelers-grid">
+              <label class="check-pill">
+                <input id="visaEmpToggle" type="checkbox" checked>
+                <span data-text="visaEmpToggle">Include worker</span>
+              </label>
+              <div class="mini-stepper-wrap">
+                <label for="visaDepInput" class="mini-label" data-text="visaDepLabel">Dependents</label>
+                <div class="stepper stepper-sm" dir="ltr">
+                  <button id="visaDepMinusBtn" type="button" class="step-btn" aria-label="Decrease traveling dependents">−</button>
+                  <input id="visaDepInput" type="number" min="0" max="20" step="1" value="2" size="1" inputmode="numeric">
+                  <button id="visaDepPlusBtn" type="button" class="step-btn" aria-label="Increase traveling dependents">+</button>
+                </div>
+              </div>
+              <div class="mini-stepper-wrap">
+                <label for="visaTripsInput" class="mini-label" data-text="visaTripsLabel">Trips / period</label>
+                <div class="stepper stepper-sm" dir="ltr">
+                  <button id="visaTripMinusBtn" type="button" class="step-btn" aria-label="Decrease trips">−</button>
+                  <input id="visaTripsInput" type="number" min="1" max="12" step="1" value="1" size="1" inputmode="numeric">
+                  <button id="visaTripPlusBtn" type="button" class="step-btn" aria-label="Increase trips">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details id="optionsDetails" class="card options-card">
+          <summary data-text="optionsSummary">3. Exemptions &amp; Labor Law Options (Optional)</summary>
+          <div class="options-body">
+            <div class="field-stack">
+              <span class="field-label" data-text="workerTypeLabel">Sponsorship category</span>
+              <div class="seg-group seg-2" role="group" aria-label="Worker type">
+                <button type="button" class="seg-btn is-selected" data-worker="private" data-text="workerPrivate">Private Sector (SAR 650/yr)</button>
+                <button type="button" class="seg-btn" data-worker="domestic" data-text="workerDomestic">Domestic Worker (SAR 600/yr)</button>
+              </div>
+            </div>
+
+            <div id="maktabOptionsWrap" class="field-stack">
+              <span class="field-label" data-text="maktabTierLabel">Maktab Al-Amal / Qiwa levy tier</span>
+              <div class="seg-group seg-3" role="group" aria-label="Maktab Al-Amal tier">
+                <button type="button" class="seg-btn is-selected" data-maktab="standard800" data-text="maktab800">Standard (800/mo)</button>
+                <button type="button" class="seg-btn" data-maktab="reduced700" data-text="maktab700">Saudis ≥ Expats (700/mo)</button>
+                <button type="button" class="seg-btn" data-maktab="exempt" data-text="maktabExempt">Small Est. Exempt (0/mo)</button>
+              </div>
+            </div>
+            <p id="maktabDomesticNote" class="field-hint" data-text="maktabDomesticNote" hidden>Domestic sponsorships are exempt from Maktab Al-Amal work permit levies.</p>
+
+            <div class="field-stack">
+              <span class="field-label" data-text="depCoverLabel">Employer reimburses dependent fee</span>
+              <div class="seg-group seg-3" role="group" aria-label="Employer dependent fee coverage">
+                <button type="button" class="seg-btn is-selected" data-cover="0" data-text="depCover0">0% (You pay)</button>
+                <button type="button" class="seg-btn" data-cover="50" data-text="depCover50">50% Split</button>
+                <button type="button" class="seg-btn" data-cover="100" data-text="depCover100">100% Covered</button>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="empVisaCovered" type="checkbox" checked>
+              <span data-text="empVisaCoveredLabel">Employer pays worker's exit/re-entry visa (Labor Law Art. 40)</span>
+            </label>
+
+            <div class="field-row">
+              <label for="startDateInput" class="field-label" data-text="startDateLabel">Renewal start date (for A4 schedule)</label>
+              <input id="startDateInput" type="date" size="1" dir="ltr">
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelBreakdown" class="col-summary" aria-labelledby="tabBreakdown">
+        <div class="card hero-card">
+          <div class="hero-top">
+            <span class="hero-label" data-text="heroLabel">Your Out-of-Pocket Budget</span>
+            <span class="region-tag-inline" data-text="regionBanner">Saudi Arabia statutory fees (2025–2026) · Jawazat &amp; HRSD/Qiwa</span>
+          </div>
+          <output id="outOfPocketVal" class="hero-amount tabular" dir="ltr">SAR 0</output>
+          <p class="hero-sub" data-text="heroSub">Paid personally via Absher / SADAD for the selected period</p>
+
+          <div class="sub-metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label" data-text="monthlyReserveLabel">Monthly savings target</span>
+              <strong id="monthlyReserveVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label" data-text="quarterlyDepLabel">Quarterly dependent bill</span>
+              <strong id="quarterlyDepVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box metric-employer">
+              <span class="metric-label" data-text="employerPayLabel">Employer pays (Art. 40)</span>
+              <strong id="employerTotalVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label" data-text="grandTotalLabel">Combined statutory total</span>
+              <strong id="grandTotalVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+          </div>
+
+          <div class="split-bar-wrap">
+            <div class="split-bar" aria-hidden="true">
+              <div id="barYou" class="bar-seg-you"></div>
+              <div id="barEmp" class="bar-seg-emp"></div>
+            </div>
+            <div class="split-legend">
+              <span class="legend-item"><i class="dot dot-you" aria-hidden="true"></i><span data-text="barYouLegend">You pay</span> <bdi id="pctYou" class="tabular" dir="ltr">0%</bdi></span>
+              <span class="legend-item"><i class="dot dot-emp" aria-hidden="true"></i><span data-text="barEmpLegend">Employer (Art. 40)</span> <bdi id="pctEmp" class="tabular" dir="ltr">0%</bdi></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="7" y1="9" x2="17" y2="9"></line>
+              <line x1="7" y1="13" x2="14" y2="13"></line>
+              <line x1="7" y1="17" x2="11" y2="17"></line>
+            </svg>
+            <span data-text="breakdownTitle">Statutory Fee Breakdown</span>
+          </h2>
+          <ul id="breakdownList" class="breakdown-list"></ul>
+        </div>
+
+        <div class="actions-row">
+          <button id="printBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span data-text="btnPrint">Print / A4 PDF</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span data-text="btnCopy">Copy Summary</span>
+          </button>
+          <button id="csvBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-text="btnCsv">Export CSV</span>
+          </button>
+        </div>
+
+        <p id="disclaimerMain" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="print-sheet" aria-hidden="true" hidden>
+      <div class="print-header">
+        <div>
+          <h1 data-text="printHeading">Saudi Iqama &amp; Dependent Residency Budget Statement</h1>
+          <p id="printMetaLine" class="print-meta"></p>
+        </div>
+        <div class="print-badge" dir="ltr">SA · 2025–2026</div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th data-text="printColItem">Fee Category</th>
+            <th data-text="printColBasis">Calculation Basis</th>
+            <th data-text="printColPayer">Legal Payer</th>
+            <th data-text="printColYou">Your Cost</th>
+            <th data-text="printColEmployer">Employer Cost</th>
+            <th data-text="printColTotal">Total</th>
+          </tr>
+        </thead>
+        <tbody id="printTableBody"></tbody>
+        <tfoot id="printTableFoot"></tfoot>
+      </table>
+
+      <div id="printScheduleSection" class="print-schedule">
+        <h2 data-text="printScheduleTitle">Quarterly Dependent Fee Installment Plan (SADAD)</h2>
+        <table class="print-table print-table-compact">
+          <thead>
+            <tr>
+              <th data-text="printQuarter">Installment</th>
+              <th data-text="printDueDate">Target Date (UTC)</th>
+              <th data-text="printAmount">Due Amount</th>
+            </tr>
+          </thead>
+          <tbody id="printScheduleBody"></tbody>
+        </table>
+      </div>
+
+      <p class="print-disclaimer" data-text="disclaimer"></p>
+    </section>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <button id="share" type="button" data-text="share">Share tool</button>
+
+    <div class="guide-box">
+      <h3 data-text="guideTitle">Saudi Fee Rules (2025–2026)</h3>
+      <p data-text="guideSec1"></p>
+      <p data-text="guideSec2"></p>
+      <p data-text="guideSec3"></p>
+      <p class="guide-disclaimer" data-text="guideDisclaimer"></p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +370,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +380,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" class="toast-undo" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
-  "name": "sa-iqama-fees",
-  "short_name": "sa-iqama-fees",
+  "name": "Saudi Iqama & Dependent Fee",
+  "short_name": "SA Iqama Fees",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f5f3ed",
+  "theme_color": "#f5f3ed",
   "icons": [
     {
       "src": "./icons/app-192.png",

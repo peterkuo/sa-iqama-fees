@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,93 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class SA region-locked UI supports ar and en with primary-language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['ar', 'en']);
+  assert.match(read('index.html'), /<html\b[^>]*\bdata-region="SA"/);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['ar-SA', 'en-US']), 'ar');
+  assert.equal(detectLanguage(['en-GB', 'ar-SA']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'ar-SA']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'ar']), 'en');
+  assert.equal(detectLanguage([], 'ar-EG'), 'ar');
+});
+
+test('LAW_META, Saudi fee calculations, integer halalas conservation, and Date.UTC checks', () => {
+  assert.equal(calc.LAW_META.region, 'SA');
+  assert.ok(calc.LAW_META.taxYear && calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority && /^https:\/\//.test(calc.LAW_META.officialUrl));
+
+  // Standard family of 2 dependents, 12 months, single exit/re-entry (2m, 3 travelers)
+  const f2 = calc.calculateFees({
+    dependents: 2,
+    renewalMonths: 12,
+    visaType: 'single',
+    visaMonths: 2,
+    visaTrips: 1,
+    visaIncludeEmployee: true,
+    visaDependentsCount: 2,
+    workerType: 'private',
+    maktabTier: 'standard800',
+    employerDependentPct: 0,
+    employerWorkerVisa: true,
+    startDate: '2026-01-31'
+  });
+  // Dependent: 2 * 12 * 400 = 9,600 SAR = 960,000 halalas (employee)
+  assert.equal(f2.items.dependent.totalHalalas, 960_000);
+  assert.equal(f2.items.dependent.employeeHalalas, 960_000);
+  // Iqama: 650 SAR = 65,000 halalas (employer)
+  assert.equal(f2.items.iqama.employerHalalas, 65_000);
+  assert.equal(f2.items.iqama.employeeHalalas, 0);
+  // Maktab: 100 + 800*12 = 9,700 SAR = 970,000 halalas (employer)
+  assert.equal(f2.items.maktab.employerHalalas, 970_000);
+  // Visa: 3 visas * 200 SAR = 600 SAR (200 emp -> employer, 400 dep -> employee)
+  assert.equal(f2.items.visa.totalHalalas, 60_000);
+  assert.equal(f2.items.visa.employerHalalas, 20_000);
+  assert.equal(f2.items.visa.employeeHalalas, 40_000);
+  // Zero-drift conservation invariant
+  assert.equal(f2.totals.employeeTotalHalalas, 1_000_000);
+  assert.equal(f2.totals.employerTotalHalalas, 1_055_000);
+  assert.equal(f2.totals.employeeTotalHalalas + f2.totals.employerTotalHalalas, f2.totals.grandTotalHalalas);
+  assert.equal(f2.totals.quarterlyDependentEmployeeHalalas, 240_000);
+
+  // Date.UTC end-of-month clamping (Jan 31 + 3 mo -> Apr 30, not May 1)
+  assert.equal(f2.schedule.length, 4);
+  assert.equal(f2.schedule[0].dueDate, '2026-01-31');
+  assert.equal(f2.schedule[1].dueDate, '2026-04-30');
+  assert.equal(f2.schedule[2].dueDate, '2026-07-31');
+  assert.equal(f2.schedule[3].dueDate, '2026-10-31');
+  assert.equal(f2.schedule.reduce((s, q) => s + q.amountHalalas, 0), f2.items.dependent.employeeHalalas);
+
+  // Multiple exit/re-entry 6 months = 500 + 3*200 = 1,100 SAR/visa
+  const multi = calc.calculateFees({
+    dependents: 1,
+    renewalMonths: 3,
+    visaType: 'multiple',
+    visaMonths: 6,
+    visaTrips: 1,
+    visaIncludeEmployee: false,
+    visaDependentsCount: 1,
+    workerType: 'domestic',
+    maktabTier: 'standard800'
+  });
+  assert.equal(multi.items.visa.perVisaHalalas, 110_000);
+  assert.equal(multi.items.iqama.employeeHalalas, 15_000); // 600 SAR * 3/12 = 150 SAR (domestic)
+  assert.equal(multi.items.maktab.totalHalalas, 0);        // domestic exempt from Maktab Al-Amal
+  assert.equal(multi.totals.employeeTotalHalalas + multi.totals.employerTotalHalalas, multi.totals.grandTotalHalalas);
+
+  // Review due date boundary (UTC)
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2026, 11, 31))), false);
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2027, 0, 1))), true);
+
+  // CSV formula injection defense (R190)
+  assert.equal(calc.escapeCsvCell('=SUM(A1)'), "'=SUM(A1)");
+  assert.equal(calc.escapeCsvCell('+cmd'), "'+cmd");
+  assert.equal(calc.escapeCsvCell('-100'), "'-100");
+  assert.equal(calc.escapeCsvCell('@evil'), "'@evil");
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +184,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.ok(messages.ar.checkUpdate.includes('التحديثات'));
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.ar.fixedVersion, /تلقائيًا/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -166,21 +243,20 @@ test('opening and worker replacement keep the installed release until a manual r
   assert.equal(installed,3);
 });
 
-test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false,true]) {
+test('only a click checks for updates and reloads only when dialog is open', async () => {
+  for (const dialogOpen of [true, false]) {
     let checks = 0, reloads = 0;
     const hint = {dataset:{text:"browserUpdates"}};
-    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
-      trash:{disabled:!busy}, undo:{disabled:true}};
+    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
+      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:dialogOpen} : null};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
       checks++;
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009',
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -188,7 +264,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(checks,0);
     await elements.update.onclick();
     assert.equal(checks,1);
-    assert.equal(reloads,busy ? 0 : 1);
+    assert.equal(reloads,dialogOpen ? 1 : 0);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
   }
 });
@@ -200,13 +276,9 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  validateDirectoryNames(names, 'sa-iqama-fees');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
