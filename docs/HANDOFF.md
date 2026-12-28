@@ -53,3 +53,11 @@
 
 - **GH 發布員**：執行建倉、啟用 Pages、線上實測並依產線批次回報 / 投遞 `directory-queue`。
 - **未來摘 `Beta` 轉正式版前**：補齊 `locales.js` 全 18 語系 UI 並通過 `PERSONA-QA.md` 黑盒驗收。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T02:59:29.418Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sa-iqama-fees（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sa-iqama-fees/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sa-iqama-fees --sync --queue` 投遞至 `webApps` 待合批收錄。
