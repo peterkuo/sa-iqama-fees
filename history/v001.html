@@ -1,0 +1,2708 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-region="SA">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="Saudi Arabia Iqama &amp; Dependent Fee budget calculator: Dependent Levy (SAR 400/month), Iqama issuance/renewal, Maktab Al-Amal fee, and Exit/Re-entry Visa with Labor Law Art. 40 split. 100% local &amp; offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Saudi Iqama &amp; Dependent Fee (SA)">
+  <meta property="og:description" content="Plan your Saudi expat family annual residency budget: Dependent Levy (SAR 400/mo), Iqama, Maktab Al-Amal, and Exit/Re-entry Visa with Art. 40 employer/employee split.">
+  <title>Saudi Iqama &amp; Dependent Fee</title>
+  <style>
+:root {
+  --bg: #f5f3ed;
+  --surface: #fffef9;
+  --card: #ffffff;
+  --ink: #1e2923;
+  --soft: #59635c;
+  --accent: #185c47;
+  --accent-soft: #e6f1ec;
+  --employer: #355675;
+  --employer-soft: #eaf1f7;
+  --warn: #7d500c;
+  --warn-bg: #fdf5df;
+  --warn-border: #e5cb85;
+  --danger: #9b3428;
+  --line: #dedad0;
+  --line-strong: #c8c2b4;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 28px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(22px, 3.2svh, 42px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fatal-banner {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.fatal-banner button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #fff8;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.shell {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Header: strictly <= 56px on 390x844 mobile */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#appTitle {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.brand-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.region-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--soft);
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (min-width: 680px) {
+  .brand {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#help {
+  flex: 0 0 auto;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+#help:active { filter: brightness(0.94); }
+
+.review-banner {
+  padding: 8px 12px;
+  border: 1px solid var(--warn-border);
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+/* Mobile live summary strip (normal flow, < 900px only) */
+.mobile-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.strip-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.strip-label {
+  font-size: 0.7rem;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strip-cell strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.strip-cell:last-child strong {
+  color: var(--employer);
+}
+
+.view-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.tab-btn {
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tab-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Workspace layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.col-calc, .col-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .col-calc:not(.is-active),
+  .col-summary:not(.is-active) {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .mobile-strip, .view-tabs {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 16px;
+  }
+  .col-summary {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.preset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preset-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.chip-btn {
+  position: relative;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.chip-btn.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.reset-btn {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-heading {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.icon-svg {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+.field-row:last-child { margin-bottom: 0; }
+
+.field-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.field-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-hint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--soft);
+  line-height: 1.35;
+}
+
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.field-stack:first-child { margin-top: 0; }
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.step-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+.step-btn:active { background: var(--accent-soft); }
+
+.stepper input {
+  width: 2.8rem;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 0;
+  border-inline: 1px solid var(--line);
+  background: transparent;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+.stepper-sm .step-btn {
+  min-width: 40px;
+  min-height: var(--tap-min);
+}
+.stepper-sm input {
+  width: 2.4rem;
+}
+
+/* Segmented buttons */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.seg-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.seg-btn {
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  text-align: center;
+}
+.seg-btn.is-selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.visa-details {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.visa-travelers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.check-pill, .check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check-pill {
+  white-space: nowrap;
+}
+.check-pill input, .check-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.mini-stepper-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mini-label {
+  font-size: 0.8rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+/* Collapsed options card */
+.options-card summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-min);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.options-card summary::-webkit-details-marker { display: none; }
+.options-card summary::after {
+  content: "+";
+  font-size: 1.15rem;
+  color: var(--soft);
+}
+.options-card[open] summary::after {
+  content: "−";
+}
+.options-body {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.options-body input[type="date"] {
+  min-height: var(--tap-min);
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+/* Summary / Hero column */
+.hero-card {
+  background: var(--card);
+}
+.hero-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.region-tag-inline {
+  font-size: 0.76rem;
+  color: var(--soft);
+}
+.hero-amount {
+  display: block;
+  margin: 4px 0 2px;
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.hero-sub {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+
+.sub-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.metric-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+}
+.metric-employer {
+  background: var(--employer-soft);
+}
+.metric-label {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--soft);
+}
+.metric-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.metric-employer .metric-val {
+  color: var(--employer);
+}
+
+.split-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.split-bar {
+  display: flex;
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line);
+}
+.bar-seg-you {
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+.bar-seg-emp {
+  background: var(--employer);
+  transition: width 0.2s ease;
+}
+.split-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-you { background: var(--accent); }
+.dot-emp { background: var(--employer); }
+
+/* Breakdown rows */
+.breakdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.bk-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.bk-row:last-child {
+  padding-bottom: 2px;
+}
+.bk-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.bk-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bk-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.payer-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.payer-you { background: var(--accent-soft); color: var(--accent); }
+.payer-employer { background: var(--employer-soft); color: var(--employer); }
+.payer-shared { background: var(--warn-bg); color: var(--warn); }
+.payer-exempt { background: var(--line); color: var(--soft); }
+
+.bk-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.bk-amount {
+  font-weight: 700;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* Action buttons */
+.actions-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.btn-primary, .btn-secondary {
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.btn-primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+.btn-secondary {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn-primary:active, .btn-secondary:active { filter: brightness(0.92); }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px 20px;
+}
+dialog::backdrop { background: #1e292355; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.3rem; font-size: 0.96rem; }
+dialog p { margin: 0.25rem 0; font-size: 0.88rem; line-height: 1.5; }
+#close {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 10px;
+  background: var(--line);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+#language {
+  flex: 1 1 auto;
+  min-width: min(7.4rem, 100%);
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+}
+#share {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+.guide-box {
+  margin-top: 0.9rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.guide-box h3 { margin-top: 0; }
+.guide-disclaimer {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+  color: var(--soft);
+  font-size: 0.82rem;
+}
+
+#update[hidden] { display: none; }
+#update {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 0.85rem;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--line);
+  font-weight: 600;
+  cursor: pointer;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.88rem; }
+#offline {
+  display: block;
+  margin-top: 0.85rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--line);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--line); color: inherit; text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; border: 0; cursor: pointer;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Toast with R098/R154 guard */
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast-undo {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #fff7;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* Formal A4 Print View (R161) */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+  .app-header,
+  .review-banner,
+  .mobile-strip,
+  .view-tabs,
+  .workspace,
+  dialog,
+  #toast,
+  .fatal-banner {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+  }
+  .print-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 2px solid #185c47;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .print-header h1 {
+    margin: 0 0 4px;
+    font-size: 16pt;
+    color: #185c47;
+  }
+  .print-meta {
+    margin: 0;
+    font-size: 10pt;
+    color: #444;
+  }
+  .print-badge {
+    border: 1px solid #185c47;
+    color: #185c47;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 9pt;
+    white-space: nowrap;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    font-size: 9.5pt;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #ccc;
+    padding: 6px 8px;
+    text-align: start;
+    vertical-align: top;
+  }
+  .print-table thead th {
+    background: #f2f5f3;
+    font-weight: 700;
+  }
+  .print-table tfoot td {
+    background: #f8f8f5;
+    font-weight: 700;
+  }
+  .print-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: end;
+  }
+  .print-schedule h2 {
+    margin: 0 0 6px;
+    font-size: 11.5pt;
+    color: #185c47;
+  }
+  .print-disclaimer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #ccc;
+    font-size: 8.5pt;
+    color: #444;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="fatalMessage">An unexpected error occurred. Your local inputs remain safe.</span>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset &amp; Reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">Saudi Iqama &amp; Dependent Fee</strong>
+        <div class="brand-sub">
+          <span class="region-pill" dir="ltr" data-text="regionBadge">SA · KSA</span>
+          <small class="meta-line" dir="ltr"><span id="version">v001</span><span data-text="betaTag">· Beta</span><span data-text="byline">by TaiOne</span></small>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden data-text="reviewDueBanner"></div>
+
+    <section id="mobileSummaryStrip" class="mobile-strip" aria-label="Live summary">
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileOutLabel">You pay</span>
+        <strong id="stripOutVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileMonthlyLabel">Monthly save</span>
+        <strong id="stripMonthlyVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label" data-text="mobileEmpLabel">Employer</span>
+        <strong id="stripEmpVal" class="tabular" dir="ltr">SAR 0</strong>
+      </div>
+    </section>
+
+    <nav id="viewTabs" class="view-tabs" role="tablist" aria-label="Sections">
+      <button id="tabCalc" type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabBreakdown" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Breakdown &amp; Print</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="col-calc is-active" aria-labelledby="tabCalc">
+        <div class="preset-bar">
+          <div class="preset-group" role="group" aria-label="Scenarios">
+            <button type="button" class="chip-btn" data-scenario="single" data-text="presetSingle">Single Worker</button>
+            <button type="button" class="chip-btn is-selected" data-scenario="family2" data-text="presetFamily2">Family (2 Dep.)</button>
+            <button type="button" class="chip-btn" data-scenario="family4multi" data-text="presetFamily4">Family (4 + Multi)</button>
+          </div>
+          <button id="resetBtn" type="button" class="reset-btn" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="card">
+          <h1 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-text="secFamily">1. Family &amp; Renewal Period</span>
+          </h1>
+
+          <div class="field-row">
+            <div class="field-info">
+              <label for="dependentsInput" class="field-label" data-text="dependentsLabel">Sponsored dependents (spouse &amp; children)</label>
+              <p class="field-hint" data-text="dependentsHint">SAR 400 / month per dependent (Absher / SADAD)</p>
+            </div>
+            <div class="stepper" dir="ltr">
+              <button id="depMinusBtn" type="button" class="step-btn" aria-label="Decrease dependents">−</button>
+              <input id="dependentsInput" type="number" min="0" max="20" step="1" value="2" size="1" inputmode="numeric">
+              <button id="depPlusBtn" type="button" class="step-btn" aria-label="Increase dependents">+</button>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <span class="field-label" data-text="periodLabel">Renewal / payment period</span>
+            <div class="seg-group" role="group" aria-label="Renewal period">
+              <button type="button" class="seg-btn" data-period="3" data-text="months3">3 mo</button>
+              <button type="button" class="seg-btn" data-period="6" data-text="months6">6 mo</button>
+              <button type="button" class="seg-btn" data-period="9" data-text="months9">9 mo</button>
+              <button type="button" class="seg-btn is-selected" data-period="12" data-text="months12">12 mo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+            </svg>
+            <span data-text="secVisa">2. Exit &amp; Re-entry Visa</span>
+          </h2>
+
+          <div class="field-stack">
+            <span class="field-label" data-text="visaTypeLabel">Visa type</span>
+            <div class="seg-group seg-3" role="group" aria-label="Visa type">
+              <button type="button" class="seg-btn" data-visa="none" data-text="visaNone">None</button>
+              <button type="button" class="seg-btn is-selected" data-visa="single" data-text="visaSingle">Single (200 SAR)</button>
+              <button type="button" class="seg-btn" data-visa="multiple" data-text="visaMultiple">Multiple (500 SAR)</button>
+            </div>
+            <p id="visaRuleHint" class="field-hint" data-text="visaMonthsHintSingle">SAR 200 for 2 mo + SAR 100 / extra mo</p>
+          </div>
+
+          <div id="visaDetailsWrap" class="visa-details">
+            <div class="field-row">
+              <label for="visaMonthsInput" class="field-label" data-text="visaMonthsLabel">Visa duration (months)</label>
+              <div class="stepper" dir="ltr">
+                <button id="visaMoMinusBtn" type="button" class="step-btn" aria-label="Decrease visa months">−</button>
+                <input id="visaMonthsInput" type="number" min="2" max="12" step="1" value="2" size="1" inputmode="numeric">
+                <button id="visaMoPlusBtn" type="button" class="step-btn" aria-label="Increase visa months">+</button>
+              </div>
+            </div>
+
+            <div class="visa-travelers-grid">
+              <label class="check-pill">
+                <input id="visaEmpToggle" type="checkbox" checked>
+                <span data-text="visaEmpToggle">Include worker</span>
+              </label>
+              <div class="mini-stepper-wrap">
+                <label for="visaDepInput" class="mini-label" data-text="visaDepLabel">Dependents</label>
+                <div class="stepper stepper-sm" dir="ltr">
+                  <button id="visaDepMinusBtn" type="button" class="step-btn" aria-label="Decrease traveling dependents">−</button>
+                  <input id="visaDepInput" type="number" min="0" max="20" step="1" value="2" size="1" inputmode="numeric">
+                  <button id="visaDepPlusBtn" type="button" class="step-btn" aria-label="Increase traveling dependents">+</button>
+                </div>
+              </div>
+              <div class="mini-stepper-wrap">
+                <label for="visaTripsInput" class="mini-label" data-text="visaTripsLabel">Trips / period</label>
+                <div class="stepper stepper-sm" dir="ltr">
+                  <button id="visaTripMinusBtn" type="button" class="step-btn" aria-label="Decrease trips">−</button>
+                  <input id="visaTripsInput" type="number" min="1" max="12" step="1" value="1" size="1" inputmode="numeric">
+                  <button id="visaTripPlusBtn" type="button" class="step-btn" aria-label="Increase trips">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details id="optionsDetails" class="card options-card">
+          <summary data-text="optionsSummary">3. Exemptions &amp; Labor Law Options (Optional)</summary>
+          <div class="options-body">
+            <div class="field-stack">
+              <span class="field-label" data-text="workerTypeLabel">Sponsorship category</span>
+              <div class="seg-group seg-2" role="group" aria-label="Worker type">
+                <button type="button" class="seg-btn is-selected" data-worker="private" data-text="workerPrivate">Private Sector (SAR 650/yr)</button>
+                <button type="button" class="seg-btn" data-worker="domestic" data-text="workerDomestic">Domestic Worker (SAR 600/yr)</button>
+              </div>
+            </div>
+
+            <div id="maktabOptionsWrap" class="field-stack">
+              <span class="field-label" data-text="maktabTierLabel">Maktab Al-Amal / Qiwa levy tier</span>
+              <div class="seg-group seg-3" role="group" aria-label="Maktab Al-Amal tier">
+                <button type="button" class="seg-btn is-selected" data-maktab="standard800" data-text="maktab800">Standard (800/mo)</button>
+                <button type="button" class="seg-btn" data-maktab="reduced700" data-text="maktab700">Saudis ≥ Expats (700/mo)</button>
+                <button type="button" class="seg-btn" data-maktab="exempt" data-text="maktabExempt">Small Est. Exempt (0/mo)</button>
+              </div>
+            </div>
+            <p id="maktabDomesticNote" class="field-hint" data-text="maktabDomesticNote" hidden>Domestic sponsorships are exempt from Maktab Al-Amal work permit levies.</p>
+
+            <div class="field-stack">
+              <span class="field-label" data-text="depCoverLabel">Employer reimburses dependent fee</span>
+              <div class="seg-group seg-3" role="group" aria-label="Employer dependent fee coverage">
+                <button type="button" class="seg-btn is-selected" data-cover="0" data-text="depCover0">0% (You pay)</button>
+                <button type="button" class="seg-btn" data-cover="50" data-text="depCover50">50% Split</button>
+                <button type="button" class="seg-btn" data-cover="100" data-text="depCover100">100% Covered</button>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="empVisaCovered" type="checkbox" checked>
+              <span data-text="empVisaCoveredLabel">Employer pays worker's exit/re-entry visa (Labor Law Art. 40)</span>
+            </label>
+
+            <div class="field-row">
+              <label for="startDateInput" class="field-label" data-text="startDateLabel">Renewal start date (for A4 schedule)</label>
+              <input id="startDateInput" type="date" size="1" dir="ltr">
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelBreakdown" class="col-summary" aria-labelledby="tabBreakdown">
+        <div class="card hero-card">
+          <div class="hero-top">
+            <span class="hero-label" data-text="heroLabel">Your Out-of-Pocket Budget</span>
+            <span class="region-tag-inline" data-text="regionBanner">Saudi Arabia statutory fees (2025–2026) · Jawazat &amp; HRSD/Qiwa</span>
+          </div>
+          <output id="outOfPocketVal" class="hero-amount tabular" dir="ltr">SAR 0</output>
+          <p class="hero-sub" data-text="heroSub">Paid personally via Absher / SADAD for the selected period</p>
+
+          <div class="sub-metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label" data-text="monthlyReserveLabel">Monthly savings target</span>
+              <strong id="monthlyReserveVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label" data-text="quarterlyDepLabel">Quarterly dependent bill</span>
+              <strong id="quarterlyDepVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box metric-employer">
+              <span class="metric-label" data-text="employerPayLabel">Employer pays (Art. 40)</span>
+              <strong id="employerTotalVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label" data-text="grandTotalLabel">Combined statutory total</span>
+              <strong id="grandTotalVal" class="metric-val tabular" dir="ltr">SAR 0</strong>
+            </div>
+          </div>
+
+          <div class="split-bar-wrap">
+            <div class="split-bar" aria-hidden="true">
+              <div id="barYou" class="bar-seg-you"></div>
+              <div id="barEmp" class="bar-seg-emp"></div>
+            </div>
+            <div class="split-legend">
+              <span class="legend-item"><i class="dot dot-you" aria-hidden="true"></i><span data-text="barYouLegend">You pay</span> <bdi id="pctYou" class="tabular" dir="ltr">0%</bdi></span>
+              <span class="legend-item"><i class="dot dot-emp" aria-hidden="true"></i><span data-text="barEmpLegend">Employer (Art. 40)</span> <bdi id="pctEmp" class="tabular" dir="ltr">0%</bdi></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="card-heading">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="7" y1="9" x2="17" y2="9"></line>
+              <line x1="7" y1="13" x2="14" y2="13"></line>
+              <line x1="7" y1="17" x2="11" y2="17"></line>
+            </svg>
+            <span data-text="breakdownTitle">Statutory Fee Breakdown</span>
+          </h2>
+          <ul id="breakdownList" class="breakdown-list"></ul>
+        </div>
+
+        <div class="actions-row">
+          <button id="printBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span data-text="btnPrint">Print / A4 PDF</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span data-text="btnCopy">Copy Summary</span>
+          </button>
+          <button id="csvBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-text="btnCsv">Export CSV</span>
+          </button>
+        </div>
+
+        <p id="disclaimerMain" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="print-sheet" aria-hidden="true" hidden>
+      <div class="print-header">
+        <div>
+          <h1 data-text="printHeading">Saudi Iqama &amp; Dependent Residency Budget Statement</h1>
+          <p id="printMetaLine" class="print-meta"></p>
+        </div>
+        <div class="print-badge" dir="ltr">SA · 2025–2026</div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th data-text="printColItem">Fee Category</th>
+            <th data-text="printColBasis">Calculation Basis</th>
+            <th data-text="printColPayer">Legal Payer</th>
+            <th data-text="printColYou">Your Cost</th>
+            <th data-text="printColEmployer">Employer Cost</th>
+            <th data-text="printColTotal">Total</th>
+          </tr>
+        </thead>
+        <tbody id="printTableBody"></tbody>
+        <tfoot id="printTableFoot"></tfoot>
+      </table>
+
+      <div id="printScheduleSection" class="print-schedule">
+        <h2 data-text="printScheduleTitle">Quarterly Dependent Fee Installment Plan (SADAD)</h2>
+        <table class="print-table print-table-compact">
+          <thead>
+            <tr>
+              <th data-text="printQuarter">Installment</th>
+              <th data-text="printDueDate">Target Date (UTC)</th>
+              <th data-text="printAmount">Due Amount</th>
+            </tr>
+          </thead>
+          <tbody id="printScheduleBody"></tbody>
+        </table>
+      </div>
+
+      <p class="print-disclaimer" data-text="disclaimer"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <button id="share" type="button" data-text="share">Share tool</button>
+
+    <div class="guide-box">
+      <h3 data-text="guideTitle">Saudi Fee Rules (2025–2026)</h3>
+      <p data-text="guideSec1"></p>
+      <p data-text="guideSec2"></p>
+      <p data-text="guideSec3"></p>
+      <p class="guide-disclaimer" data-text="guideDisclaimer"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sa-iqama-fees&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" class="toast-undo" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Region-locked SA tool (Beta): full bilingual UI in Arabic (ar) and English (en).
+// Primary browser languages other than ar/en fall back to English (R040/R127).
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Saudi Iqama & Dependent Fee",
+    "appSubtitle": "Expat Family Residency Budget (SA)",
+    "regionBadge": "SA · KSA",
+    "regionBanner": "Saudi Arabia statutory fees (2025–2026) · Jawazat & HRSD/Qiwa",
+    "reviewDueBanner": "2025–2026 reference cycle reached review date (2027-01-01). Verify current rates against official Absher/Qiwa announcements before payment. Calculations remain open.",
+    "betaTag": "· Beta",
+    "byline": "by TaiOne",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "share": "Share tool",
+    "shareCopied": "Summary & link copied.",
+    "shareFailed": "Unable to copy. Please copy the link manually.",
+    "shareText": "Saudi Iqama & Dependent Fee Budget (SA) — Dependent Levy (SAR 400/mo), Iqama, Maktab Al-Amal & Exit/Re-entry Visa estimator. 100% local & offline.",
+    "tabCalc": "Calculator",
+    "tabBreakdown": "Breakdown & Print",
+    "mobileOutLabel": "You pay",
+    "mobileMonthlyLabel": "Monthly save",
+    "mobileEmpLabel": "Employer",
+    "presetsLabel": "Quick scenarios",
+    "presetSingle": "Single Worker",
+    "presetFamily2": "Family (2 Dep.)",
+    "presetFamily4": "Family (4 + Multi)",
+    "resetBtn": "Reset",
+    "resetDone": "Reset to default family budget.",
+    "undo": "Undo",
+    "restored": "Previous inputs restored.",
+    "secFamily": "1. Family & Renewal Period",
+    "dependentsLabel": "Sponsored dependents (spouse & children)",
+    "dependentsHint": "SAR 400 / month per dependent (Absher / SADAD)",
+    "periodLabel": "Renewal / payment period",
+    "months3": "3 mo",
+    "months6": "6 mo",
+    "months9": "9 mo",
+    "months12": "12 mo",
+    "moUnit": "mo",
+    "secVisa": "2. Exit & Re-entry Visa",
+    "visaTypeLabel": "Visa type",
+    "visaNone": "None",
+    "visaSingle": "Single (200 SAR)",
+    "visaMultiple": "Multiple (500 SAR)",
+    "visaMonthsLabel": "Visa duration (months)",
+    "visaMonthsHintSingle": "SAR 200 for 2 mo + SAR 100 / extra mo",
+    "visaMonthsHintMulti": "SAR 500 for 3 mo + SAR 200 / extra mo",
+    "visaMonthsHintNone": "No exit/re-entry trips budgeted",
+    "visaTravelersLabel": "Travelers covered",
+    "visaEmpToggle": "Include worker",
+    "visaDepLabel": "Dependents",
+    "visaTripsLabel": "Trips / period",
+    "optionsSummary": "3. Exemptions & Labor Law Options (Optional)",
+    "workerTypeLabel": "Sponsorship category",
+    "workerPrivate": "Private Sector (SAR 650/yr)",
+    "workerDomestic": "Domestic Worker (SAR 600/yr)",
+    "maktabTierLabel": "Maktab Al-Amal / Qiwa levy tier",
+    "maktab800": "Standard (800/mo)",
+    "maktab700": "Saudis ≥ Expats (700/mo)",
+    "maktabExempt": "Small Est. Exempt (0/mo)",
+    "maktabDomesticNote": "Domestic sponsorships are exempt from Maktab Al-Amal work permit levies.",
+    "depCoverLabel": "Employer reimburses dependent fee",
+    "depCover0": "0% (You pay)",
+    "depCover50": "50% Split",
+    "depCover100": "100% Covered",
+    "empVisaCoveredLabel": "Employer pays worker's exit/re-entry visa (Labor Law Art. 40)",
+    "startDateLabel": "Renewal start date (for A4 schedule)",
+    "heroLabel": "Your Out-of-Pocket Budget",
+    "heroSub": "Paid personally via Absher / SADAD for the selected period",
+    "monthlyReserveLabel": "Monthly savings target",
+    "quarterlyDepLabel": "Quarterly dependent bill",
+    "employerPayLabel": "Employer pays (Art. 40)",
+    "grandTotalLabel": "Combined statutory total",
+    "barYouLegend": "You pay",
+    "barEmpLegend": "Employer (Art. 40)",
+    "breakdownTitle": "Statutory Fee Breakdown",
+    "payerYou": "You pay",
+    "payerEmployer": "Employer",
+    "payerShared": "Shared",
+    "payerExempt": "Exempt",
+    "itemDependentTitle": "Dependent Levy",
+    "itemDependentMeta": "{dep} dep. × {mo} mo × SAR 400",
+    "itemIqamaTitle": "Iqama Issuance / Renewal",
+    "itemIqamaMetaPrivate": "Jawazat SAR 650/yr ({mo}/12)",
+    "itemIqamaMetaDomestic": "Domestic SAR 600/yr ({mo}/12)",
+    "itemMaktabTitle": "Maktab Al-Amal (Work Permit)",
+    "itemMaktabMeta": "SAR 100/yr license + {rate} SAR/mo × {mo} mo",
+    "itemMaktabMetaDomestic": "Not applicable to domestic workers",
+    "itemVisaTitle": "Exit / Re-entry Visa",
+    "itemVisaMetaNone": "No visa trips selected",
+    "itemVisaMetaActive": "{count} visa(s) × {per} ({mo} mo)",
+    "btnPrint": "Print / A4 PDF",
+    "btnCopy": "Copy Summary",
+    "btnCsv": "Export CSV",
+    "copiedToast": "Budget breakdown copied.",
+    "csvToast": "CSV exported (UTF-8).",
+    "printToast": "Print dialog opened (save as A4 PDF).",
+    "copyFailed": "Clipboard blocked. Please copy from screen.",
+    "disclaimer": "Local estimate only — not formal legal, immigration, or tax advice. Based on 2025–2026 Saudi Jawazat (Absher) & HRSD (Qiwa) statutory schedules and Labor Law Art. 40; verify final SADAD bills on official portals.",
+    "printHeading": "Saudi Iqama & Dependent Residency Budget Statement",
+    "printPeriod": "Renewal Period",
+    "printCycle": "Cycle",
+    "printColItem": "Fee Category",
+    "printColBasis": "Calculation Basis",
+    "printColPayer": "Legal Payer",
+    "printColYou": "Your Cost",
+    "printColEmployer": "Employer Cost",
+    "printColTotal": "Total",
+    "printScheduleTitle": "Quarterly Dependent Fee Installment Plan (SADAD)",
+    "printQuarter": "Installment",
+    "printDueDate": "Target Date (UTC)",
+    "printAmount": "Due Amount",
+    "guideTitle": "Saudi Fee Rules (2025–2026)",
+    "guideSec1": "<strong>Dependent Levy (SAR 400/mo per dependent):</strong> Applies to family dependents under expat sponsorship (SAR 4,800/year each). Absher supports quarterly payments (3/6/9/12 months) via SADAD.",
+    "guideSec2": "<strong>Employer Responsibility (Saudi Labor Law Art. 40):</strong> Private-sector employers are legally required to pay the employee's Iqama (SAR 650/yr), Maktab Al-Amal work permit (SAR 100/yr + SAR 700–800/mo expat levy, unless small-establishment exempt), and work-related exit/re-entry visas.",
+    "guideSec3": "<strong>Exit / Re-entry Visas:</strong> Single trip costs SAR 200 (up to 2 months) + SAR 100 per extra month. Multiple trip costs SAR 500 (up to 3 months) + SAR 200 per extra month. Family member visas are borne by the sponsor. All inputs stay 100% local in your browser.",
+    "guideDisclaimer": "Disclaimer: Local budgeting estimate only — not formal legal, immigration, or tax advice. Source: Saudi Jawazat (Absher/Muqeem) & HRSD (Qiwa), 2025–2026 schedule.",
+    "fatalMessage": "An unexpected error occurred. Your local inputs remain safe.",
+    "fatalRecover": "Reset & Reload",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "حاسبة رسوم الإقامة والمرافقين",
+    "appSubtitle": "ميزانية الإقامة السنوية للمقيمين (السعودية)",
+    "regionBadge": "SA · السعودية",
+    "regionBanner": "الرسوم النظامية في السعودية (2025–2026) · الجوازات وقوى",
+    "reviewDueBanner": "وصلت الدورة المرجعية 2025–2026 إلى تاريخ المراجعة (2027-01-01). يُرجى التحقق من أحدث إعلانات أبشر وقوى قبل السداد، وتظل الحاسبة مفتوحة.",
+    "betaTag": "· تجريبي",
+    "byline": "by TaiOne",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة والإعدادات",
+    "close": "إغلاق",
+    "share": "مشاركة الأداة",
+    "shareCopied": "تم نسخ الملخص والرابط.",
+    "shareFailed": "تعذّر النسخ. يُرجى نسخ الرابط يدويًا.",
+    "shareText": "حاسبة رسوم الإقامة والمرافقين في السعودية — المقابل المالي للمرافقين (400 ر.س/شهر)، رسوم الإقامة، رخصة العمل وتأشيرة الخروج والعودة. تعمل محليًا ودون إنترنت.",
+    "tabCalc": "الحاسبة",
+    "tabBreakdown": "التفاصيل والطباعة",
+    "mobileOutLabel": "تدفع شخصيًا",
+    "mobileMonthlyLabel": "الادخار الشهري",
+    "mobileEmpLabel": "صاحب العمل",
+    "presetsLabel": "سيناريوهات سريعة",
+    "presetSingle": "موظف أعزب",
+    "presetFamily2": "عائلة (مرافقان)",
+    "presetFamily4": "عائلة (4 + متعددة)",
+    "resetBtn": "إعادة ضبط",
+    "resetDone": "تمت إعادة الضبط للوضع الافتراضي.",
+    "undo": "تراجع",
+    "restored": "تم استرجاع المدخلات السابقة.",
+    "secFamily": "1. المرافقون ومدة التجديد",
+    "dependentsLabel": "عدد المرافقين (الزوجة والأبناء)",
+    "dependentsHint": "400 ر.س شهريًا لكل مرافق (أبشر / سداد)",
+    "periodLabel": "مدة التجديد / السداد",
+    "months3": "3 أشهر",
+    "months6": "6 أشهر",
+    "months9": "9 أشهر",
+    "months12": "12 شهرًا",
+    "moUnit": "شهر",
+    "secVisa": "2. تأشيرة الخروج والعودة",
+    "visaTypeLabel": "نوع التأشيرة",
+    "visaNone": "بدون",
+    "visaSingle": "مفردة (200 ر.س)",
+    "visaMultiple": "متعددة (500 ر.س)",
+    "visaMonthsLabel": "مدة التأشيرة (أشهر)",
+    "visaMonthsHintSingle": "200 ر.س لشهرين + 100 ر.س لكل شهر إضافي",
+    "visaMonthsHintMulti": "500 ر.س لـ 3 أشهر + 200 ر.س لكل شهر إضافي",
+    "visaMonthsHintNone": "لا توجد رحلات مبرمجة في الميزانية",
+    "visaTravelersLabel": "المسافرون المشمولون",
+    "visaEmpToggle": "شمول الموظف",
+    "visaDepLabel": "المرافقون",
+    "visaTripsLabel": "عدد السفرات",
+    "optionsSummary": "3. الإعفاءات وخيارات نظام العمل (اختياري)",
+    "workerTypeLabel": "فئة الكفالة",
+    "workerPrivate": "القطاع الخاص (650 ر.س/سنة)",
+    "workerDomestic": "عمالة منزلية (600 ر.س/سنة)",
+    "maktabTierLabel": "فئة المقابل المالي (مكتب العمل / قوى)",
+    "maktab800": "القياسي (800/شهر)",
+    "maktab700": "السعوديون ≥ الوافدين (700/شهر)",
+    "maktabExempt": "إعفاء المنشأة الصغيرة (0/شهر)",
+    "maktabDomesticNote": "العمالة المنزلية معفاة من رسوم رخصة العمل والمقابل المالي للمنشآت.",
+    "depCoverLabel": "تغطية صاحب العمل لرسوم المرافقين",
+    "depCover0": "0% (تدفعها أنت)",
+    "depCover50": "مناصفة 50%",
+    "depCover100": "تغطية 100%",
+    "empVisaCoveredLabel": "يتحمل صاحب العمل تأشيرة الموظف (المادة 40 من نظام العمل)",
+    "startDateLabel": "تاريخ بدء التجديد (لجدول الطباعة A4)",
+    "heroLabel": "إجمالي ما تدفعه شخصيًا",
+    "heroSub": "يُسدد شخصيًا عبر أبشر / سداد للفترة المختارة",
+    "monthlyReserveLabel": "هدف الادخار الشهري",
+    "quarterlyDepLabel": "القسط الربع سنوي للمرافقين",
+    "employerPayLabel": "يتحمله صاحب العمل (م40)",
+    "grandTotalLabel": "الإجمالي النظامي الكلي",
+    "barYouLegend": "تدفعه أنت",
+    "barEmpLegend": "صاحب العمل (م40)",
+    "breakdownTitle": "تفصيل الرسوم النظامية",
+    "payerYou": "تدفعه أنت",
+    "payerEmployer": "صاحب العمل",
+    "payerShared": "مشترك",
+    "payerExempt": "معفى",
+    "itemDependentTitle": "المقابل المالي للمرافقين",
+    "itemDependentMeta": "{dep} مرافق × {mo} شهر × 400 ر.س",
+    "itemIqamaTitle": "إصدار / تجديد هوية مقيم",
+    "itemIqamaMetaPrivate": "الجوازات 650 ر.س/سنة ({mo}/12)",
+    "itemIqamaMetaDomestic": "عمالة منزلية 600 ر.س/سنة ({mo}/12)",
+    "itemMaktabTitle": "مكتب العمل / قوى (رخصة العمل)",
+    "itemMaktabMeta": "رخصة 100 ر.س/سنة + {rate} ر.س/شهر × {mo} شهر",
+    "itemMaktabMetaDomestic": "لا ينطبق على العمالة المنزلية",
+    "itemVisaTitle": "تأشيرة الخروج والعودة",
+    "itemVisaMetaNone": "لم يتم اختيار تأشيرات",
+    "itemVisaMetaActive": "{count} تأشيرة × {per} ({mo} شهر)",
+    "btnPrint": "طباعة / PDF A4",
+    "btnCopy": "نسخ الملخص",
+    "btnCsv": "تصدير CSV",
+    "copiedToast": "تم نسخ تفاصيل الميزانية.",
+    "csvToast": "تم تصدير ملف CSV (UTF-8).",
+    "printToast": "تم فتح نافذة الطباعة (للحفظ كـ PDF A4).",
+    "copyFailed": "تم حظر الحافظة. يُرجى النسخ من الشاشة.",
+    "disclaimer": "للتقدير المحلي فقط — لا يُعد استشارة قانونية أو ضريبية أو نظامية رسمية. يستند إلى جداول الجوازات (أبشر) ووزارة الموارد البشرية (قوى) لعام 2025–2026 والمادة 40 من نظام العمل؛ تحقق من الفاتورة الفعلية في سداد.",
+    "printHeading": "بيان ميزانية رسوم الإقامة والمرافقين في السعودية",
+    "printPeriod": "مدة التجديد",
+    "printCycle": "الدورة",
+    "printColItem": "بند الرسوم",
+    "printColBasis": "أساس الاحتساب",
+    "printColPayer": "الملزم نظاميًا",
+    "printColYou": "حصتك",
+    "printColEmployer": "حصة صاحب العمل",
+    "printColTotal": "الإجمالي",
+    "printScheduleTitle": "جدول الأقساط ربع السنوية لرسوم المرافقين (سداد)",
+    "printQuarter": "القسط",
+    "printDueDate": "التاريخ المستهدف (UTC)",
+    "printAmount": "المبلغ المستحق",
+    "guideTitle": "قواعد الرسوم السعودية (2025–2026)",
+    "guideSec1": "<strong>المقابل المالي للمرافقين (400 ر.س/شهر لكل مرافق):</strong> يُطبّق على التابعين والمرافقين على كفالة المقيم (4,800 ر.س سنويًا للفرد). تتيح منصة أبشر السداد ربع السنوي (3/6/9/12 شهرًا) عبر سداد.",
+    "guideSec2": "<strong>التزامات صاحب العمل (المادة 40 من نظام العمل):</strong> يلتزم صاحب العمل في القطاع الخاص بدفع رسوم هوية مقيم (650 ر.س/سنة)، ورخصة العمل والمقابل المالي عبر قوى (100 ر.س/سنة + 700 أو 800 ر.س/شهر ما لم تنطبق إعفاءات المنشآت الصغيرة)، وتأشيرة الخروج والعودة للعمل.",
+    "guideSec3": "<strong>تأشيرة الخروج والعودة:</strong> المفردة 200 ر.س لشهرين + 100 ر.س لكل شهر إضافي. المتعددة 500 ر.س لـ 3 أشهر + 200 ر.س لكل شهر إضافي. رسوم تأشيرات المرافقين يتحملها المقيم. جميع البيانات محفوظة محليًا 100% في متصفحك.",
+    "guideDisclaimer": "إخلاء مسؤولية: تقدير ميزانية محلي فقط — وليس رأيًا قانونيًا أو نظاميًا رسميًا. المصدر: المديرية العامة للجوازات ووزارة الموارد البشرية (قوى/أبشر)، دورة 2025–2026.",
+    "fatalMessage": "حدث خطأ غير متوقع. بياناتك المحلية محفوظة بأمان.",
+    "fatalRecover": "إعادة ضبط وإعادة تحميل",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا في علامة تبويب جديدة بإعدادات منفصلة، أو نزّل ملف HTML الخاص به. يبقى تطبيقك الحالي كما هو.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض جميع الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "اتصل بالإنترنت وأعد فتح سجل الإصدارات للمحاولة مرة أخرى.",
+    "installApple": "في Safari، اضغط مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر التثبيت أو الإضافة إلى الشاشة الرئيسية واتبع التعليمات.",
+    "download": "تنزيل نسخة HTML دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح هذه الصفحة.",
+    "updates": "لتحديث هذا التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يبدأ العمل بالإصدار الجديد عند الفتح التالي.",
+    "downloadHelp": "يحفظ الإصدار الحالي كملف HTML يعمل دون اتصال، ولا يحدّث التطبيق المثبّت. نزّل الملف مجددًا للحصول على إصدار أحدث.",
+    "fixedVersion": "ملف HTML لا يحدّث نفسه تلقائيًا حتى مع الاتصال بالإنترنت. نزّله مجددًا للحصول على إصدار أحدث.",
+    "author": "اسم TaiOne قريب في نطقه من تايوان. إذا سهّلت لك هذه الأدوات يومك قليلًا، فآمل أن تقرّب تايوان إلى قلبك قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / طلب",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "المزيد من تطبيقات TaiOne (يفتح في علامة تبويب جديدة)",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقق…",
+    "latest": "أنت تستخدم أحدث إصدار.",
+    "updated": "تم حفظ التحديث. سيُطبّق عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. حاول مجددًا عند الاتصال بالإنترنت."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Saudi Arabia (SA) Iqama, Dependent Levy, Maktab Al-Amal & Exit/Re-entry Visa calculator.
+// All monetary math uses integer halalas (1 SAR = 100 halalas) for zero rounding drift.
+// Date calculations use Date.UTC() for DST immunity.
+
+const LAW_META = Object.freeze({
+  region: 'SA',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Jawazat (General Directorate of Passports) & HRSD / Qiwa',
+  officialUrl: 'https://www.hrsd.gov.sa/'
+});
+
+const HALALAS_PER_SAR = 100;
+const DEPENDENT_MONTHLY_HALALAS = 40_000;       // SAR 400.00 / month / dependent
+const IQAMA_PRIVATE_ANNUAL_HALALAS = 65_000;    // SAR 650.00 / year (employer-paid, Labor Law Art. 40)
+const IQAMA_DOMESTIC_ANNUAL_HALALAS = 60_000;   // SAR 600.00 / year (household sponsor)
+const MAKTAB_LICENSE_ANNUAL_HALALAS = 10_000;   // SAR 100.00 / year fixed work permit fee
+const MAKTAB_LEVY_STANDARD_HALALAS = 80_000;    // SAR 800.00 / month (expats > Saudis or 0 Saudis)
+const MAKTAB_LEVY_REDUCED_HALALAS = 70_000;     // SAR 700.00 / month (Saudis >= expats)
+const VISA_SINGLE_BASE_HALALAS = 20_000;        // SAR 200.00 up to 2 months
+const VISA_SINGLE_EXTRA_HALALAS = 10_000;       // SAR 100.00 per additional month
+const VISA_MULTI_BASE_HALALAS = 50_000;         // SAR 500.00 up to 3 months
+const VISA_MULTI_EXTRA_HALALAS = 20_000;        // SAR 200.00 per additional month
+
+const VALID_PERIODS = Object.freeze([3, 6, 9, 12]);
+const VALID_VISA_TYPES = Object.freeze(['none', 'single', 'multiple']);
+const VALID_WORKER_TYPES = Object.freeze(['private', 'domestic']);
+const VALID_MAKTAB_TIERS = Object.freeze(['standard800', 'reduced700', 'exempt']);
+const VALID_DEP_COVER_PCT = Object.freeze([0, 50, 100]);
+
+const SCENARIOS = Object.freeze({
+  single: Object.freeze({
+    dependents: 0,
+    renewalMonths: 12,
+    visaType: 'single',
+    visaMonths: 2,
+    visaTrips: 1,
+    visaIncludeEmployee: true,
+    visaDependentsCount: 0,
+    workerType: 'private',
+    maktabTier: 'standard800',
+    employerDependentPct: 0,
+    employerWorkerVisa: true
+  }),
+  family2: Object.freeze({
+    dependents: 2,
+    renewalMonths: 12,
+    visaType: 'single',
+    visaMonths: 2,
+    visaTrips: 1,
+    visaIncludeEmployee: true,
+    visaDependentsCount: 2,
+    workerType: 'private',
+    maktabTier: 'standard800',
+    employerDependentPct: 0,
+    employerWorkerVisa: true
+  }),
+  family4multi: Object.freeze({
+    dependents: 4,
+    renewalMonths: 12,
+    visaType: 'multiple',
+    visaMonths: 6,
+    visaTrips: 1,
+    visaIncludeEmployee: true,
+    visaDependentsCount: 4,
+    workerType: 'private',
+    maktabTier: 'standard800',
+    employerDependentPct: 0,
+    employerWorkerVisa: true
+  })
+});
+
+function clampInt(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function defaultStartDateIso(now = new Date()) {
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(now.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function normalizeStartDate(iso, fallback = defaultStartDateIso()) {
+  if (typeof iso !== 'string') return fallback;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return fallback;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const day = Number(m[3]);
+  if (y < 2020 || y > 2050 || mo < 1 || mo > 12 || day < 1 || day > 31) return fallback;
+  const dt = new Date(Date.UTC(y, mo - 1, day));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== day) return fallback;
+  return iso.trim();
+}
+
+function normalizeInput(raw = {}) {
+  const dependents = clampInt(raw.dependents, 0, 20, 2);
+  const periodNum = Number(raw.renewalMonths);
+  const renewalMonths = VALID_PERIODS.includes(periodNum) ? periodNum : 12;
+  const visaType = VALID_VISA_TYPES.includes(raw.visaType) ? raw.visaType : 'single';
+  const minVisaMonths = visaType === 'multiple' ? 3 : 2;
+  const visaMonths = clampInt(raw.visaMonths, minVisaMonths, 12, minVisaMonths);
+  const visaTrips = clampInt(raw.visaTrips, 1, 12, 1);
+  const visaIncludeEmployee = raw.visaIncludeEmployee !== undefined ? Boolean(raw.visaIncludeEmployee) : true;
+  const visaDependentsCount = clampInt(
+    raw.visaDependentsCount !== undefined ? raw.visaDependentsCount : dependents,
+    0,
+    dependents,
+    dependents
+  );
+  const workerType = VALID_WORKER_TYPES.includes(raw.workerType) ? raw.workerType : 'private';
+  const maktabTier = VALID_MAKTAB_TIERS.includes(raw.maktabTier) ? raw.maktabTier : 'standard800';
+  const depCoverNum = Number(raw.employerDependentPct);
+  const employerDependentPct = VALID_DEP_COVER_PCT.includes(depCoverNum) ? depCoverNum : 0;
+  const employerWorkerVisa = raw.employerWorkerVisa !== undefined ? Boolean(raw.employerWorkerVisa) : true;
+  const startDate = normalizeStartDate(raw.startDate);
+
+  return {
+    dependents,
+    renewalMonths,
+    visaType,
+    visaMonths,
+    visaTrips,
+    visaIncludeEmployee,
+    visaDependentsCount,
+    workerType,
+    maktabTier,
+    employerDependentPct,
+    employerWorkerVisa,
+    startDate
+  };
+}
+
+function parseIsoUtcMs(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function addMonthsUtcIso(startIso, monthsToAdd) {
+  const normalized = normalizeStartDate(startIso);
+  const [y, m, d] = normalized.split('-').map(Number);
+  const targetZeroMonth = (m - 1) + monthsToAdd;
+  const targetYear = y + Math.floor(targetZeroMonth / 12);
+  const targetMonth = ((targetZeroMonth % 12) + 12) % 12;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(d, lastDayOfTargetMonth);
+  const out = new Date(Date.UTC(targetYear, targetMonth, clampedDay));
+  return out.toISOString().slice(0, 10);
+}
+
+function isLawReviewDue(now = new Date()) {
+  const dueMs = parseIsoUtcMs(LAW_META.reviewDue);
+  if (dueMs === null) return false;
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return todayUtc >= dueMs;
+}
+
+function buildInstallmentSchedule(startIso, renewalMonths, totalDependentEmployeeHalalas) {
+  const quarters = Math.max(1, Math.round(renewalMonths / 3));
+  const schedule = [];
+  if (totalDependentEmployeeHalalas <= 0) return schedule;
+  const baseQtr = Math.floor(totalDependentEmployeeHalalas / quarters);
+  let remainder = totalDependentEmployeeHalalas - baseQtr * quarters;
+  for (let i = 0; i < quarters; i++) {
+    const amountHalalas = baseQtr + (remainder > 0 ? 1 : 0);
+    if (remainder > 0) remainder--;
+    schedule.push({
+      index: i + 1,
+      dueDate: addMonthsUtcIso(startIso, i * 3),
+      monthsCovered: 3,
+      amountHalalas
+    });
+  }
+  return schedule;
+}
+
+function calculateFees(rawInput = {}) {
+  const input = normalizeInput(rawInput);
+  const {
+    dependents,
+    renewalMonths,
+    visaType,
+    visaMonths,
+    visaTrips,
+    visaIncludeEmployee,
+    visaDependentsCount,
+    workerType,
+    maktabTier,
+    employerDependentPct,
+    employerWorkerVisa,
+    startDate
+  } = input;
+
+  // 1. Dependent Levy: SAR 400 / month / dependent
+  const dependentTotalHalalas = dependents * renewalMonths * DEPENDENT_MONTHLY_HALALAS;
+  const dependentEmployerHalalas = Math.round((dependentTotalHalalas * employerDependentPct) / 100);
+  const dependentEmployeeHalalas = dependentTotalHalalas - dependentEmployerHalalas;
+
+  // 2. Iqama Renewal / Issuance: SAR 650/yr (private) or SAR 600/yr (domestic), exact quarters
+  const iqamaAnnualHalalas = workerType === 'domestic'
+    ? IQAMA_DOMESTIC_ANNUAL_HALALAS
+    : IQAMA_PRIVATE_ANNUAL_HALALAS;
+  const iqamaTotalHalalas = Math.round((iqamaAnnualHalalas * renewalMonths) / 12);
+  const iqamaEmployerHalalas = workerType === 'domestic' ? 0 : iqamaTotalHalalas;
+  const iqamaEmployeeHalalas = iqamaTotalHalalas - iqamaEmployerHalalas;
+
+  // 3. Maktab Al-Amal Work Permit Fee (Private sector only; employer-paid per Art. 40)
+  const maktabLicenseHalalas = workerType === 'domestic'
+    ? 0
+    : Math.round((MAKTAB_LICENSE_ANNUAL_HALALAS * renewalMonths) / 12);
+  const maktabMonthlyHalalas = (workerType === 'domestic' || maktabTier === 'exempt')
+    ? 0
+    : (maktabTier === 'reduced700' ? MAKTAB_LEVY_REDUCED_HALALAS : MAKTAB_LEVY_STANDARD_HALALAS);
+  const maktabLevyHalalas = maktabMonthlyHalalas * renewalMonths;
+  const maktabTotalHalalas = maktabLicenseHalalas + maktabLevyHalalas;
+  const maktabEmployerHalalas = maktabTotalHalalas;
+  const maktabEmployeeHalalas = 0;
+
+  // 4. Exit / Re-entry Visa Fees
+  let perVisaHalalas = 0;
+  if (visaType === 'single') {
+    perVisaHalalas = VISA_SINGLE_BASE_HALALAS + (visaMonths - 2) * VISA_SINGLE_EXTRA_HALALAS;
+  } else if (visaType === 'multiple') {
+    perVisaHalalas = VISA_MULTI_BASE_HALALAS + (visaMonths - 3) * VISA_MULTI_EXTRA_HALALAS;
+  }
+  const empVisaCount = visaType === 'none' || !visaIncludeEmployee ? 0 : visaTrips;
+  const depVisaCount = visaType === 'none' ? 0 : visaDependentsCount * visaTrips;
+  const empVisaCostHalalas = empVisaCount * perVisaHalalas;
+  const depVisaCostHalalas = depVisaCount * perVisaHalalas;
+  const visaTotalHalalas = empVisaCostHalalas + depVisaCostHalalas;
+  const visaEmployerHalalas = (workerType !== 'domestic' && employerWorkerVisa) ? empVisaCostHalalas : 0;
+  const visaEmployeeHalalas = visaTotalHalalas - visaEmployerHalalas;
+
+  // Exact integer totals (zero drift conservation)
+  const employeeTotalHalalas =
+    dependentEmployeeHalalas + iqamaEmployeeHalalas + maktabEmployeeHalalas + visaEmployeeHalalas;
+  const employerTotalHalalas =
+    dependentEmployerHalalas + iqamaEmployerHalalas + maktabEmployerHalalas + visaEmployerHalalas;
+  const grandTotalHalalas =
+    dependentTotalHalalas + iqamaTotalHalalas + maktabTotalHalalas + visaTotalHalalas;
+
+  const monthlyReserveHalalas = Math.round(employeeTotalHalalas / renewalMonths);
+  const quarterlyDependentHalalas = dependents * 3 * DEPENDENT_MONTHLY_HALALAS;
+  const quarterlyDependentEmployeeHalalas = Math.round(
+    (quarterlyDependentHalalas * (100 - employerDependentPct)) / 100
+  );
+  const employeeSharePct = grandTotalHalalas > 0
+    ? Math.round((employeeTotalHalalas * 1000) / grandTotalHalalas) / 10
+    : 0;
+  const employerSharePct = grandTotalHalalas > 0
+    ? +(100 - employeeSharePct).toFixed(1)
+    : 0;
+
+  const schedule = buildInstallmentSchedule(startDate, renewalMonths, dependentEmployeeHalalas);
+
+  return {
+    input,
+    items: {
+      dependent: {
+        totalHalalas: dependentTotalHalalas,
+        employeeHalalas: dependentEmployeeHalalas,
+        employerHalalas: dependentEmployerHalalas,
+        monthlyPerDependentHalalas: DEPENDENT_MONTHLY_HALALAS
+      },
+      iqama: {
+        totalHalalas: iqamaTotalHalalas,
+        employeeHalalas: iqamaEmployeeHalalas,
+        employerHalalas: iqamaEmployerHalalas,
+        annualHalalas: iqamaAnnualHalalas
+      },
+      maktab: {
+        totalHalalas: maktabTotalHalalas,
+        employeeHalalas: maktabEmployeeHalalas,
+        employerHalalas: maktabEmployerHalalas,
+        licenseHalalas: maktabLicenseHalalas,
+        levyHalalas: maktabLevyHalalas,
+        monthlyRateHalalas: maktabMonthlyHalalas
+      },
+      visa: {
+        totalHalalas: visaTotalHalalas,
+        employeeHalalas: visaEmployeeHalalas,
+        employerHalalas: visaEmployerHalalas,
+        perVisaHalalas,
+        empVisaCount,
+        depVisaCount,
+        totalVisaCount: empVisaCount + depVisaCount
+      }
+    },
+    totals: {
+      employeeTotalHalalas,
+      employerTotalHalalas,
+      grandTotalHalalas,
+      monthlyReserveHalalas,
+      quarterlyDependentHalalas,
+      quarterlyDependentEmployeeHalalas,
+      employeeSharePct,
+      employerSharePct
+    },
+    schedule,
+    renewalEndDate: addMonthsUtcIso(startDate, renewalMonths)
+  };
+}
+
+function formatSar(halalas, lang = 'en') {
+  const safe = Number.isFinite(halalas) ? Math.round(halalas) : 0;
+  const sign = safe < 0 ? '-' : '';
+  const abs = Math.abs(safe);
+  const whole = Math.floor(abs / HALALAS_PER_SAR);
+  const frac = abs % HALALAS_PER_SAR;
+  const wholeStr = whole.toLocaleString('en-US');
+  const numStr = frac === 0
+    ? wholeStr
+    : `${wholeStr}.${String(frac).padStart(2, '0')}`;
+  const unit = lang === 'ar' ? 'ر.س' : 'SAR';
+  return lang === 'ar' ? `${sign}${numStr} ${unit}` : `${sign}${unit} ${numStr}`;
+}
+
+function formatSarDecimal(halalas) {
+  const safe = Number.isFinite(halalas) ? Math.round(halalas) : 0;
+  const sign = safe < 0 ? '-' : '';
+  const abs = Math.abs(safe);
+  const whole = Math.floor(abs / HALALAS_PER_SAR);
+  const frac = abs % HALALAS_PER_SAR;
+  return `${sign}${whole}.${String(frac).padStart(2, '0')}`;
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\n\r]/.test(guarded)) {
+    return `"${guarded.replaceAll('"', '""')}"`;
+  }
+  return guarded;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    SCENARIOS,
+    HALALAS_PER_SAR,
+    DEPENDENT_MONTHLY_HALALAS,
+    IQAMA_PRIVATE_ANNUAL_HALALAS,
+    IQAMA_DOMESTIC_ANNUAL_HALALAS,
+    MAKTAB_LICENSE_ANNUAL_HALALAS,
+    MAKTAB_LEVY_STANDARD_HALALAS,
+    MAKTAB_LEVY_REDUCED_HALALAS,
+    VISA_SINGLE_BASE_HALALAS,
+    VISA_SINGLE_EXTRA_HALALAS,
+    VISA_MULTI_BASE_HALALAS,
+    VISA_MULTI_EXTRA_HALALAS,
+    clampInt,
+    normalizeStartDate,
+    normalizeInput,
+    parseIsoUtcMs,
+    addMonthsUtcIso,
+    isLawReviewDue,
+    buildInstallmentSchedule,
+    calculateFees,
+    formatSar,
+    formatSarDecimal,
+    escapeCsvCell
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'sa-iqama-fees.language';
+const stateStorageKey = 'sa-iqama-fees.state';
+
+const languageSelect = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+let toastTimer = 0;
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, opts = {}) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (opts.onUndo && toastUndo) {
+    toastUndo.hidden = false;
+    toastUndo.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      opts.onUndo();
+    };
+  } else if (toastUndo) {
+    toastUndo.hidden = true;
+    toastUndo.onclick = null;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, opts.durationMs || (opts.onUndo ? 4200 : 1800));
+}
+
+function showFatalBanner() {
+  const banner = el('fatalBanner');
+  if (banner) banner.hidden = false;
+}
+
+window.addEventListener('error', showFatalBanner);
+window.addEventListener('unhandledrejection', showFatalBanner);
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sa-iqama-fees:v001:' + langStorageKey)); } catch {}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function T() {
+  return messages[currentLang()] || messages.en;
+}
+
+function loadState() {
+  let saved = null;
+  try {
+    const raw = localStorage.getItem('archive:sa-iqama-fees:v001:' + stateStorageKey);
+    if (raw) saved = JSON.parse(raw);
+  } catch {
+    saved = null;
+  }
+  return normalizeInput(saved || SCENARIOS.family2);
+}
+
+let state = loadState();
+let activeTab = 'calc';
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sa-iqama-fees:v001:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function fmtTpl(template, vars) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function populateLanguages() {
+  languageSelect.innerHTML = '';
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+}
+
+function translateStatic() {
+  const code = currentLang();
+  const t = T();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  languageSelect.options[0].textContent = t.auto;
+  languageSelect.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const htmlKeys = new Set(['guideSec1', 'guideSec2', 'guideSec3']);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (htmlKeys.has(key)) node.innerHTML = t[key];
+    else if (t[key] !== undefined) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    const params = new URLSearchParams({ app: 'sa-iqama-fees', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+
+function detectMatchingScenario(s) {
+  for (const [key, preset] of Object.entries(SCENARIOS)) {
+    const match = Object.keys(preset).every(k => s[k] === preset[k]);
+    if (match) return key;
+  }
+  return null;
+}
+
+function renderControls() {
+  const t = T();
+  const active = document.activeElement;
+  if (active !== el('dependentsInput')) el('dependentsInput').value = String(state.dependents);
+  if (active !== el('visaMonthsInput')) el('visaMonthsInput').value = String(state.visaMonths);
+  el('visaMonthsInput').min = state.visaType === 'multiple' ? '3' : '2';
+  if (active !== el('visaDepInput')) el('visaDepInput').value = String(state.visaDependentsCount);
+  el('visaDepInput').max = String(state.dependents);
+  if (active !== el('visaTripsInput')) el('visaTripsInput').value = String(state.visaTrips);
+  el('visaEmpToggle').checked = state.visaIncludeEmployee;
+  el('empVisaCovered').checked = state.employerWorkerVisa;
+  el('startDateInput').value = state.startDate;
+
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.classList.toggle('is-selected', Number(btn.dataset.period) === state.renewalMonths);
+  }
+  for (const btn of document.querySelectorAll('[data-visa]')) {
+    btn.classList.toggle('is-selected', btn.dataset.visa === state.visaType);
+  }
+  for (const btn of document.querySelectorAll('[data-worker]')) {
+    btn.classList.toggle('is-selected', btn.dataset.worker === state.workerType);
+  }
+  for (const btn of document.querySelectorAll('[data-maktab]')) {
+    btn.classList.toggle('is-selected', btn.dataset.maktab === state.maktabTier);
+  }
+  for (const btn of document.querySelectorAll('[data-cover]')) {
+    btn.classList.toggle('is-selected', Number(btn.dataset.cover) === state.employerDependentPct);
+  }
+
+  const matchedScenario = detectMatchingScenario(state);
+  for (const btn of document.querySelectorAll('[data-scenario]')) {
+    btn.classList.toggle('is-selected', btn.dataset.scenario === matchedScenario);
+  }
+
+  const visaHidden = state.visaType === 'none';
+  el('visaDetailsWrap').hidden = visaHidden;
+  el('visaRuleHint').textContent = state.visaType === 'multiple'
+    ? t.visaMonthsHintMulti
+    : state.visaType === 'single'
+      ? t.visaMonthsHintSingle
+      : t.visaMonthsHintNone;
+
+  const isDomestic = state.workerType === 'domestic';
+  el('maktabOptionsWrap').hidden = isDomestic;
+  el('maktabDomesticNote').hidden = !isDomestic;
+}
+
+function payerBadgeInfo(empCost, employerCost, totalCost) {
+  const t = T();
+  if (totalCost === 0) return { cls: 'payer-exempt', text: t.payerExempt };
+  if (empCost > 0 && employerCost > 0) return { cls: 'payer-shared', text: t.payerShared };
+  if (employerCost > 0) return { cls: 'payer-employer', text: t.payerEmployer };
+  return { cls: 'payer-you', text: t.payerYou };
+}
+
+function renderResults() {
+  const code = currentLang();
+  const t = T();
+  const res = calculateFees(state);
+  const { items, totals } = res;
+
+  // Cross-year reviewDue yellow banner (R130)
+  el('lawReviewBanner').hidden = !isLawReviewDue();
+
+  // Mobile strip
+  el('stripOutVal').textContent = formatSar(totals.employeeTotalHalalas, code);
+  el('stripMonthlyVal').textContent = formatSar(totals.monthlyReserveHalalas, code);
+  el('stripEmpVal').textContent = formatSar(totals.employerTotalHalalas, code);
+
+  // Hero card
+  el('outOfPocketVal').textContent = formatSar(totals.employeeTotalHalalas, code);
+  el('monthlyReserveVal').textContent = formatSar(totals.monthlyReserveHalalas, code);
+  el('quarterlyDepVal').textContent = formatSar(totals.quarterlyDependentEmployeeHalalas, code);
+  el('employerTotalVal').textContent = formatSar(totals.employerTotalHalalas, code);
+  el('grandTotalVal').textContent = formatSar(totals.grandTotalHalalas, code);
+
+  el('barYou').style.width = totals.employeeSharePct + '%';
+  el('barEmp').style.width = totals.employerSharePct + '%';
+  el('pctYou').textContent = totals.employeeSharePct.toFixed(1) + '%';
+  el('pctEmp').textContent = totals.employerSharePct.toFixed(1) + '%';
+
+  const rows = [
+    {
+      title: t.itemDependentTitle,
+      meta: fmtTpl(t.itemDependentMeta, { dep: state.dependents, mo: state.renewalMonths }),
+      you: items.dependent.employeeHalalas,
+      employer: items.dependent.employerHalalas,
+      total: items.dependent.totalHalalas
+    },
+    {
+      title: t.itemIqamaTitle,
+      meta: fmtTpl(
+        state.workerType === 'domestic' ? t.itemIqamaMetaDomestic : t.itemIqamaMetaPrivate,
+        { mo: state.renewalMonths }
+      ),
+      you: items.iqama.employeeHalalas,
+      employer: items.iqama.employerHalalas,
+      total: items.iqama.totalHalalas
+    },
+    {
+      title: t.itemMaktabTitle,
+      meta: state.workerType === 'domestic'
+        ? t.itemMaktabMetaDomestic
+        : fmtTpl(t.itemMaktabMeta, {
+            rate: Math.round(items.maktab.monthlyRateHalalas / HALALAS_PER_SAR),
+            mo: state.renewalMonths
+          }),
+      you: items.maktab.employeeHalalas,
+      employer: items.maktab.employerHalalas,
+      total: items.maktab.totalHalalas
+    },
+    {
+      title: t.itemVisaTitle,
+      meta: state.visaType === 'none' || items.visa.totalVisaCount === 0
+        ? t.itemVisaMetaNone
+        : fmtTpl(t.itemVisaMetaActive, {
+            count: items.visa.totalVisaCount,
+            per: formatSar(items.visa.perVisaHalalas, code),
+            mo: state.visaMonths
+          }),
+      you: items.visa.employeeHalalas,
+      employer: items.visa.employerHalalas,
+      total: items.visa.totalHalalas
+    }
+  ];
+
+  el('breakdownList').innerHTML = rows.map(r => {
+    const badge = payerBadgeInfo(r.you, r.employer, r.total);
+    return `<li class="bk-row">
+      <div class="bk-main">
+        <div class="bk-title-line">
+          <span class="bk-title">${escapeHtml(r.title)}</span>
+          <span class="payer-pill ${badge.cls}">${escapeHtml(badge.text)}</span>
+        </div>
+        <span class="bk-meta">${escapeHtml(r.meta)}</span>
+      </div>
+      <strong class="bk-amount tabular" dir="ltr">${escapeHtml(formatSar(r.total, code))}</strong>
+    </li>`;
+  }).join('');
+
+  // Populate A4 Print Statement
+  el('printMetaLine').textContent = `${t.printPeriod}: ${state.renewalMonths} ${t.moUnit} (${state.startDate} → ${res.renewalEndDate}) · ${t.printCycle}: ${LAW_META.taxYear}`;
+  el('printTableBody').innerHTML = rows.map(r => {
+    const badge = payerBadgeInfo(r.you, r.employer, r.total);
+    return `<tr>
+      <td><strong>${escapeHtml(r.title)}</strong></td>
+      <td>${escapeHtml(r.meta)}</td>
+      <td>${escapeHtml(badge.text)}</td>
+      <td class="print-num" dir="ltr">${escapeHtml(formatSar(r.you, code))}</td>
+      <td class="print-num" dir="ltr">${escapeHtml(formatSar(r.employer, code))}</td>
+      <td class="print-num" dir="ltr">${escapeHtml(formatSar(r.total, code))}</td>
+    </tr>`;
+  }).join('');
+
+  el('printTableFoot').innerHTML = `<tr>
+    <td colspan="3">${escapeHtml(t.grandTotalLabel)}</td>
+    <td class="print-num" dir="ltr">${escapeHtml(formatSar(totals.employeeTotalHalalas, code))}</td>
+    <td class="print-num" dir="ltr">${escapeHtml(formatSar(totals.employerTotalHalalas, code))}</td>
+    <td class="print-num" dir="ltr">${escapeHtml(formatSar(totals.grandTotalHalalas, code))}</td>
+  </tr>`;
+
+  el('printScheduleSection').hidden = res.schedule.length === 0;
+  el('printScheduleBody').innerHTML = res.schedule.map(q => `<tr>
+    <td>#${q.index} (${q.monthsCovered} ${escapeHtml(t.moUnit)})</td>
+    <td dir="ltr">${escapeHtml(q.dueDate)}</td>
+    <td class="print-num" dir="ltr">${escapeHtml(formatSar(q.amountHalalas, code))}</td>
+  </tr>`).join('');
+}
+
+function renderAll() {
+  renderControls();
+  renderResults();
+}
+
+function setTab(tab) {
+  activeTab = tab === 'breakdown' ? 'breakdown' : 'calc';
+  const isCalc = activeTab === 'calc';
+  el('tabCalc').classList.toggle('is-active', isCalc);
+  el('tabCalc').setAttribute('aria-selected', String(isCalc));
+  el('tabBreakdown').classList.toggle('is-active', !isCalc);
+  el('tabBreakdown').setAttribute('aria-selected', String(!isCalc));
+  el('panelCalc').classList.toggle('is-active', isCalc);
+  el('panelBreakdown').classList.toggle('is-active', !isCalc);
+}
+
+function updateState(patch) {
+  state = normalizeInput({ ...state, ...patch });
+  saveState();
+  renderAll();
+}
+
+function buildPlainSummary() {
+  const code = currentLang();
+  const t = T();
+  const res = calculateFees(state);
+  const { items, totals } = res;
+  return [
+    `${t.appTitle} (${LAW_META.region} · ${LAW_META.taxYear})`,
+    `${t.dependentsLabel}: ${state.dependents} · ${t.periodLabel}: ${state.renewalMonths} ${t.moUnit}`,
+    `${t.heroLabel}: ${formatSar(totals.employeeTotalHalalas, code)} (${t.monthlyReserveLabel}: ${formatSar(totals.monthlyReserveHalalas, code)})`,
+    `${t.employerPayLabel}: ${formatSar(totals.employerTotalHalalas, code)}`,
+    `${t.grandTotalLabel}: ${formatSar(totals.grandTotalHalalas, code)}`,
+    `— ${t.itemDependentTitle}: ${formatSar(items.dependent.totalHalalas, code)}`,
+    `— ${t.itemIqamaTitle}: ${formatSar(items.iqama.totalHalalas, code)}`,
+    `— ${t.itemMaktabTitle}: ${formatSar(items.maktab.totalHalalas, code)}`,
+    `— ${t.itemVisaTitle}: ${formatSar(items.visa.totalHalalas, code)}`
+  ].join('\n');
+}
+
+async function copyText(text, successMsg) {
+  const t = T();
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? successMsg : t.copyFailed);
+  } catch {
+    showToast(t.copyFailed);
+  }
+}
+
+function exportCsv() {
+  const t = T();
+  const res = calculateFees(state);
+  const { items, totals } = res;
+  const rows = [
+    [t.printColItem, t.printColBasis, t.printColYou, t.printColEmployer, t.printColTotal],
+    [
+      t.itemDependentTitle,
+      `${state.dependents} dep x ${state.renewalMonths} mo`,
+      formatSarDecimal(items.dependent.employeeHalalas),
+      formatSarDecimal(items.dependent.employerHalalas),
+      formatSarDecimal(items.dependent.totalHalalas)
+    ],
+    [
+      t.itemIqamaTitle,
+      `${state.workerType} (${state.renewalMonths}/12)`,
+      formatSarDecimal(items.iqama.employeeHalalas),
+      formatSarDecimal(items.iqama.employerHalalas),
+      formatSarDecimal(items.iqama.totalHalalas)
+    ],
+    [
+      t.itemMaktabTitle,
+      state.workerType === 'domestic' ? 'exempt' : `${state.maktabTier} (${state.renewalMonths} mo)`,
+      formatSarDecimal(items.maktab.employeeHalalas),
+      formatSarDecimal(items.maktab.employerHalalas),
+      formatSarDecimal(items.maktab.totalHalalas)
+    ],
+    [
+      t.itemVisaTitle,
+      `${state.visaType} (${items.visa.totalVisaCount} visas)`,
+      formatSarDecimal(items.visa.employeeHalalas),
+      formatSarDecimal(items.visa.employerHalalas),
+      formatSarDecimal(items.visa.totalHalalas)
+    ],
+    [
+      t.grandTotalLabel,
+      `${state.startDate} -> ${res.renewalEndDate}`,
+      formatSarDecimal(totals.employeeTotalHalalas),
+      formatSarDecimal(totals.employerTotalHalalas),
+      formatSarDecimal(totals.grandTotalHalalas)
+    ]
+  ];
+  const csv = '\uFEFF' + rows.map(r => r.map(escapeCsvCell).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', `sa-iqama-fees-${state.startDate}.csv`);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast(t.csvToast);
+}
+
+function wireEvents() {
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+
+  el('fatalRecoverBtn').onclick = () => {
+    try { localStorage.removeItem('archive:sa-iqama-fees:v001:' + stateStorageKey); } catch {}
+    state = normalizeInput(SCENARIOS.family2);
+    el('fatalBanner').hidden = true;
+    renderAll();
+    showToast(T().resetDone);
+  };
+
+  el('help').onclick = () => dialog.showModal();
+  el('close').onclick = () => dialog.close();
+
+  languageSelect.onchange = () => {
+    choice = matchLanguage(languageSelect.value);
+    try {
+      if (choice) localStorage.setItem('archive:sa-iqama-fees:v001:' + langStorageKey, choice);
+      else localStorage.removeItem('archive:sa-iqama-fees:v001:' + langStorageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translateStatic();
+    renderAll();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!choice) {
+      translateStatic();
+      renderAll();
+    }
+  });
+
+  el('share').onclick = async () => {
+    const t = T();
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = t.appTitle;
+    const text = t.shareText;
+    const summary = url ? `${text}\n${url}` : text;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text, url } : { title, text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(summary, t.shareCopied);
+  };
+
+  el('tabCalc').onclick = () => setTab('calc');
+  el('tabBreakdown').onclick = () => setTab('breakdown');
+
+  for (const btn of document.querySelectorAll('[data-scenario]')) {
+    btn.onclick = () => {
+      const key = btn.dataset.scenario;
+      const preset = SCENARIOS[key];
+      if (preset) updateState({ ...preset });
+    };
+  }
+
+  el('resetBtn').onclick = () => {
+    const snapshot = { ...state };
+    updateState({ ...SCENARIOS.family2 });
+    showToast(T().resetDone, {
+      durationMs: 4200,
+      onUndo: () => {
+        state = normalizeInput(snapshot);
+        saveState();
+        renderAll();
+        showToast(T().restored);
+      }
+    });
+  };
+
+  const adjustDep = delta => {
+    const nextDep = clampInt(state.dependents + delta, 0, 20, state.dependents);
+    const prevWasAll = state.visaDependentsCount === state.dependents;
+    const nextVisaDep = prevWasAll ? nextDep : Math.min(state.visaDependentsCount, nextDep);
+    updateState({ dependents: nextDep, visaDependentsCount: nextVisaDep });
+  };
+  el('depMinusBtn').onclick = () => adjustDep(-1);
+  el('depPlusBtn').onclick = () => adjustDep(1);
+  el('dependentsInput').oninput = e => {
+    const raw = e.target.value.trim();
+    if (!raw) return;
+    const val = clampInt(raw, 0, 20, state.dependents);
+    const prevWasAll = state.visaDependentsCount === state.dependents;
+    updateState({ dependents: val, visaDependentsCount: prevWasAll ? val : Math.min(state.visaDependentsCount, val) });
+  };
+  el('dependentsInput').onchange = () => renderControls();
+
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.onclick = () => updateState({ renewalMonths: Number(btn.dataset.period) });
+  }
+
+  for (const btn of document.querySelectorAll('[data-visa]')) {
+    btn.onclick = () => {
+      const vt = btn.dataset.visa;
+      const minMo = vt === 'multiple' ? 3 : 2;
+      updateState({ visaType: vt, visaMonths: Math.max(minMo, state.visaMonths) });
+    };
+  }
+
+  el('visaMoMinusBtn').onclick = () => updateState({ visaMonths: state.visaMonths - 1 });
+  el('visaMoPlusBtn').onclick = () => updateState({ visaMonths: state.visaMonths + 1 });
+  el('visaMonthsInput').oninput = e => {
+    if (!e.target.value.trim()) return;
+    updateState({ visaMonths: e.target.value });
+  };
+  el('visaMonthsInput').onchange = () => renderControls();
+
+  el('visaEmpToggle').onchange = e => updateState({ visaIncludeEmployee: e.target.checked });
+
+  el('visaDepMinusBtn').onclick = () => updateState({ visaDependentsCount: state.visaDependentsCount - 1 });
+  el('visaDepPlusBtn').onclick = () => updateState({ visaDependentsCount: state.visaDependentsCount + 1 });
+  el('visaDepInput').oninput = e => {
+    if (!e.target.value.trim()) return;
+    updateState({ visaDependentsCount: e.target.value });
+  };
+  el('visaDepInput').onchange = () => renderControls();
+
+  el('visaTripMinusBtn').onclick = () => updateState({ visaTrips: state.visaTrips - 1 });
+  el('visaTripPlusBtn').onclick = () => updateState({ visaTrips: state.visaTrips + 1 });
+  el('visaTripsInput').oninput = e => {
+    if (!e.target.value.trim()) return;
+    updateState({ visaTrips: e.target.value });
+  };
+  el('visaTripsInput').onchange = () => renderControls();
+
+  for (const btn of document.querySelectorAll('[data-worker]')) {
+    btn.onclick = () => updateState({ workerType: btn.dataset.worker });
+  }
+  for (const btn of document.querySelectorAll('[data-maktab]')) {
+    btn.onclick = () => updateState({ maktabTier: btn.dataset.maktab });
+  }
+  for (const btn of document.querySelectorAll('[data-cover]')) {
+    btn.onclick = () => updateState({ employerDependentPct: Number(btn.dataset.cover) });
+  }
+  el('empVisaCovered').onchange = e => updateState({ employerWorkerVisa: e.target.checked });
+  el('startDateInput').onchange = e => updateState({ startDate: e.target.value });
+
+  el('printBtn').onclick = () => {
+    renderResults();
+    showToast(T().printToast);
+    window.print();
+  };
+  el('copyBtn').onclick = () => copyText(buildPlainSummary(), T().copiedToast);
+  el('csvBtn').onclick = exportCsv;
+}
+
+populateLanguages();
+translateStatic();
+wireEvents();
+renderAll();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sa-iqama-fees-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

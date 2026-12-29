@@ -1036,3 +1036,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Preserve compact visuals while reserving a 44px touch target. */
+.chip-btn { min-width: 44px; margin-block: 6px; }
+.chip-btn::after { inset: calc(50% - 22px) -1px; }

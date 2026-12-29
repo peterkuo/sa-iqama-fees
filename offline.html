@@ -1050,6 +1050,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Preserve compact visuals while reserving a 44px touch target. */
+.chip-btn { min-width: 44px; margin-block: 6px; }
+.chip-btn::after { inset: calc(50% - 22px) -1px; }
 </style>
 </head>
 <body>
@@ -1414,7 +1418,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" class="toast-undo" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';

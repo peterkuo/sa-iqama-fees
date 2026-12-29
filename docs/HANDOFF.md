@@ -61,3 +61,7 @@
 - **正式網址**：https://peterkuo.github.io/sa-iqama-fees/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs sa-iqama-fees --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 手機點按範圍
+
+保留次要按鈕外觀，調整 44px 點按範圍與間距。回歸時實際展開收合區，檢查中心與四向邊緣是否命中同一按鈕，並測試離線檔。
