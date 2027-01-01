@@ -1,0 +1,655 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sa-iqama-fees",
+  "cases": [
+    {
+      "id": "SA-LAW-SPOT-1-DEP-1-12M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "https://www.absher.sa/"
+      ],
+      "input": {
+        "dependents": "1",
+        "renewalMonths": "12",
+        "visaType": "none",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "dependentTotalHalalas": "480000",
+        "employeeTotalHalalas": "480000",
+        "employerTotalHalalas": "1035000",
+        "grandTotalHalalas": "1515000",
+        "monthlyReserveHalalas": "40000",
+        "quarterlyDependentEmployeeHalalas": "120000"
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: 1 dependent * 400 SAR/mo * 12 mo = 4,800 SAR = 480,000 halalas",
+        "Iqama private 650 SAR + Maktab 100 + 800*12 = 10,350 SAR = 1,035,000 halalas (employer)",
+        "Grand total = 480,000 + 1,035,000 = 1,515,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-LAW-SPOT-2-DEP-3-12M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "https://www.absher.sa/"
+      ],
+      "input": {
+        "dependents": "3",
+        "renewalMonths": "12",
+        "visaType": "none",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "dependentTotalHalalas": "1440000",
+        "employeeTotalHalalas": "1440000",
+        "monthlyReserveHalalas": "120000",
+        "quarterlyDependentEmployeeHalalas": "360000"
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: 3 dependents * 400 SAR/mo * 12 mo = 14,400 SAR = 1,440,000 halalas",
+        "Quarterly = 3 * 3 * 400 = 3,600 SAR = 360,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-LAW-SPOT-3-DEP-2-6M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "https://www.absher.sa/"
+      ],
+      "input": {
+        "dependents": "2",
+        "renewalMonths": "6",
+        "visaType": "none",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "dependentTotalHalalas": "480000",
+        "iqamaTotalHalalas": "32500",
+        "maktabTotalHalalas": "485000",
+        "employerTotalHalalas": "517500",
+        "grandTotalHalalas": "997500"
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: 2 dependents * 400 SAR/mo * 6 mo = 4,800 SAR = 480,000 halalas",
+        "Iqama 6/12 * 650 = 325 SAR = 32,500 halalas; Maktab 6/12*100 + 800*6 = 4,850 SAR = 485,000 halalas",
+        "Grand total = 480,000 + 517,500 = 997,500 halalas"
+      ]
+    },
+    {
+      "id": "SA-LAW-SPOT-4-COMMERCIAL-STD",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2",
+        "https://www.hrsd.gov.sa/en/ministry-services/services/work-permit-issuance-and-renewal"
+      ],
+      "input": {
+        "dependents": "0",
+        "renewalMonths": "12",
+        "visaType": "none",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "iqamaEmployerHalalas": "65000",
+        "maktabLicenseHalalas": "10000",
+        "maktabLevyHalalas": "960000",
+        "maktabEmployerHalalas": "970000",
+        "employerTotalHalalas": "1035000",
+        "employeeTotalHalalas": "0",
+        "grandTotalHalalas": "1035000"
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: Iqama 650 + Maktab base 100 + expats>Saudis levy 800*12=9,600 = 10,350 SAR = 1,035,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-LAW-SPOT-5-SINGLE-VISA-3M",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "https://www.absher.sa/"
+      ],
+      "input": {
+        "dependents": "1",
+        "renewalMonths": "12",
+        "visaType": "single",
+        "visaMonths": "3",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "1",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "perVisaHalalas": "30000",
+        "visaTotalHalalas": "30000",
+        "visaEmployeeHalalas": "30000",
+        "visaEmployerHalalas": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 5: Single exit/re-entry 3 mo = 200 + (3 - 2) * 100 = 300 SAR = 30,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-FAMILY2-DEFAULT",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "dependents": "2",
+        "renewalMonths": "12",
+        "visaType": "single",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": true,
+        "visaDependentsCount": "2",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-31"
+      },
+      "expected": {
+        "dependentTotalHalalas": "960000",
+        "iqamaEmployerHalalas": "65000",
+        "maktabEmployerHalalas": "970000",
+        "visaTotalHalalas": "60000",
+        "visaEmployerHalalas": "20000",
+        "visaEmployeeHalalas": "40000",
+        "employeeTotalHalalas": "1000000",
+        "employerTotalHalalas": "1055000",
+        "grandTotalHalalas": "2055000",
+        "quarterlyDependentEmployeeHalalas": "240000",
+        "employeeShareTenthsPct": "487",
+        "employerShareTenthsPct": "513"
+      },
+      "derivation": [
+        "Dependent: 2*12*400 = 9,600 SAR (employee); Visa: 3*200 = 600 SAR (200 emp, 400 dep)",
+        "Employee total = 10,000 SAR = 1,000,000 halalas; Employer total = 650 + 9,700 + 200 = 10,550 SAR = 1,055,000 halalas",
+        "Share = round(1,000,000 * 1000 / 2,055,000) = round(486.618) = 487 tenths (48.7%), employer = 513 (51.3%)"
+      ]
+    },
+    {
+      "id": "SA-DOMESTIC-MULTI-6M-3M",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "tools/verify.mjs",
+        "docs/LAW-SPEC.md#S1"
+      ],
+      "input": {
+        "dependents": "1",
+        "renewalMonths": "3",
+        "visaType": "multiple",
+        "visaMonths": "6",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "1",
+        "workerType": "domestic",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "iqamaEmployeeHalalas": "15000",
+        "iqamaEmployerHalalas": "0",
+        "maktabTotalHalalas": "0",
+        "perVisaHalalas": "110000",
+        "employeeTotalHalalas": "245000",
+        "employerTotalHalalas": "0",
+        "grandTotalHalalas": "245000"
+      },
+      "derivation": [
+        "Domestic Iqama 3/12 * 600 = 150 SAR = 15,000 halalas (sponsor/employee paid); Maktab exempt = 0",
+        "Multiple visa 6 mo = 500 + (6 - 3)*200 = 1,100 SAR = 110,000 halalas",
+        "Dependent 1*3*400 = 1,200 SAR = 120,000 halalas; Total = 120,000 + 15,000 + 110,000 = 245,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-MAX-20-DEP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1"
+      ],
+      "input": {
+        "dependents": "20",
+        "renewalMonths": "12",
+        "visaType": "single",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": true,
+        "visaDependentsCount": "20",
+        "workerType": "private",
+        "maktabTier": "standard800",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "dependentTotalHalalas": "9600000",
+        "visaEmployeeHalalas": "400000",
+        "employeeTotalHalalas": "10000000",
+        "monthlyReserveHalalas": "833333",
+        "quarterlyDependentEmployeeHalalas": "2400000"
+      },
+      "derivation": [
+        "20 dependents * 12 * 400 = 96,000 SAR = 9,600,000 halalas",
+        "20 dependent visas * 200 = 4,000 SAR = 400,000 halalas; Employee = 100,000 SAR = 10,000,000 halalas",
+        "Monthly reserve = round_half_up(10,000,000 / 12) = 833,333 halalas (8,333.33 SAR)"
+      ]
+    },
+    {
+      "id": "SA-REDUCED-700-SPLIT-50",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "dependents": "2",
+        "renewalMonths": "3",
+        "visaType": "single",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": true,
+        "visaDependentsCount": "1",
+        "workerType": "private",
+        "maktabTier": "reduced700",
+        "employerDependentPct": "50",
+        "employerWorkerVisa": false,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "dependentTotalHalalas": "240000",
+        "dependentEmployerHalalas": "120000",
+        "dependentEmployeeHalalas": "120000",
+        "iqamaTotalHalalas": "16250",
+        "maktabLicenseHalalas": "2500",
+        "maktabLevyHalalas": "210000",
+        "maktabTotalHalalas": "212500",
+        "visaEmployerHalalas": "0",
+        "visaEmployeeHalalas": "40000",
+        "employeeTotalHalalas": "160000",
+        "employerTotalHalalas": "348750",
+        "grandTotalHalalas": "508750"
+      },
+      "derivation": [
+        "3 mo quarter: Iqama 650*3/12 = 162.50 SAR (16,250 halalas); Maktab license 100*3/12 = 25.00 SAR (2,500 halalas)",
+        "Maktab reduced levy 700*3 = 2,100 SAR (210,000 halalas); Dependent 2*3*400 = 2,400 SAR split 50/50",
+        "Employee pays worker visa (200) + 1 dep visa (200) = 40,000 halalas; Employee total = 160,000, Employer = 348,750"
+      ]
+    },
+    {
+      "id": "SA-EXEMPT-ZERO-ALL",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "dependents": "0",
+        "renewalMonths": "12",
+        "visaType": "none",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": false,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "exempt",
+        "employerDependentPct": "100",
+        "employerWorkerVisa": true,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "maktabMonthlyRateHalalas": "0",
+        "maktabLicenseHalalas": "10000",
+        "iqamaEmployerHalalas": "65000",
+        "employeeTotalHalalas": "0",
+        "employerTotalHalalas": "75000",
+        "grandTotalHalalas": "75000"
+      },
+      "derivation": [
+        "Small establishment exempts monthly levy (0) but retains SAR 100/yr license and SAR 650/yr Iqama = 750 SAR = 75,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-ROUND-HALF-UP-MONTHLY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1"
+      ],
+      "input": {
+        "dependents": "0",
+        "renewalMonths": "12",
+        "visaType": "single",
+        "visaMonths": "2",
+        "visaTrips": "1",
+        "visaIncludeEmployee": true,
+        "visaDependentsCount": "0",
+        "workerType": "private",
+        "maktabTier": "exempt",
+        "employerDependentPct": "0",
+        "employerWorkerVisa": false,
+        "startDate": "2026-01-01"
+      },
+      "expected": {
+        "employeeTotalHalalas": "20000",
+        "monthlyReserveHalalas": "1667",
+        "employerTotalHalalas": "75000",
+        "grandTotalHalalas": "95000"
+      },
+      "derivation": [
+        "Worker self-paid single visa 2 mo = 200 SAR = 20,000 halalas",
+        "Monthly reserve = 20,000 / 12 = 1666.666... -> round_half_up = 1,667 halalas (16.67 SAR; rejects FLOOR 1,666)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SA-IQAMA-AMOUNT-001: SAR monetary parsing in exact integer halalas (2 decimal digits)",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000",
+      "grouped": [
+        "9,600.00",
+        960000
+      ],
+      "extra": [
+        [
+          "650",
+          65000
+        ],
+        [
+          "162.50",
+          16250
+        ],
+        [
+          "162.505",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "-400",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "dependentsField": {
+        "basis": "SA-IQAMA-FIELD-001: Dependents must be integer 0..20; invalid input retracts dependentTotalHalalas",
+        "field": "dependents",
+        "outputId": "dependentTotalHalalas",
+        "valid": [
+          "2",
+          960000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "21",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "20",
+            9600000
+          ]
+        ]
+      },
+      "visaMonthsField": {
+        "basis": "SA-IQAMA-FIELD-002: Visa months integer 2..12",
+        "field": "visaMonths",
+        "outputId": "perVisaHalalas",
+        "valid": [
+          "2",
+          20000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "1",
+            null
+          ],
+          [
+            "13",
+            null
+          ],
+          [
+            "3",
+            30000
+          ],
+          [
+            "12",
+            120000
+          ]
+        ]
+      },
+      "visaTripsField": {
+        "basis": "SA-IQAMA-FIELD-003: Visa trips integer 1..12",
+        "field": "visaTrips",
+        "outputId": "totalVisaCount",
+        "valid": [
+          "1",
+          3
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "13",
+            null
+          ],
+          [
+            "2",
+            6
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "dependentsUpper": {
+        "basis": "SA-IQAMA-BOUND-001: Dependents upper bound 19/20/21",
+        "field": "dependents",
+        "outputId": "dependentTotalHalalas",
+        "before": [
+          "19",
+          9120000
+        ],
+        "at": [
+          "20",
+          9600000
+        ],
+        "after": [
+          "21",
+          null
+        ]
+      },
+      "dependentsZero": {
+        "basis": "SA-IQAMA-BOUND-002: Dependents lower bound 0/1/2",
+        "field": "dependents",
+        "outputId": "dependentTotalHalalas",
+        "before": [
+          "0",
+          0
+        ],
+        "at": [
+          "1",
+          480000
+        ],
+        "after": [
+          "2",
+          960000
+        ]
+      },
+      "singleVisaDuration": {
+        "basis": "SA-IQAMA-BOUND-003: Single exit/re-entry visa base 2m + 100 SAR/extra mo",
+        "field": "visaMonths",
+        "outputId": "perVisaHalalas",
+        "before": [
+          {
+            "visaType": "single",
+            "visaMonths": "2"
+          },
+          20000
+        ],
+        "at": [
+          {
+            "visaType": "single",
+            "visaMonths": "3"
+          },
+          30000
+        ],
+        "after": [
+          {
+            "visaType": "single",
+            "visaMonths": "4"
+          },
+          40000
+        ]
+      },
+      "multiVisaDuration": {
+        "basis": "SA-IQAMA-BOUND-004: Multiple exit/re-entry visa base 3m + 200 SAR/extra mo",
+        "field": "visaMonths",
+        "outputId": "perVisaHalalas",
+        "before": [
+          {
+            "visaType": "multiple",
+            "visaMonths": "3"
+          },
+          50000
+        ],
+        "at": [
+          {
+            "visaType": "multiple",
+            "visaMonths": "4"
+          },
+          70000
+        ],
+        "after": [
+          {
+            "visaType": "multiple",
+            "visaMonths": "5"
+          },
+          90000
+        ]
+      },
+      "maktabTier": {
+        "basis": "SA-IQAMA-BOUND-005: Maktab Al-Amal tier transitions (800/700/exempt)",
+        "field": "maktabTier",
+        "outputId": "maktabTotalHalalas",
+        "before": [
+          {
+            "maktabTier": "standard800"
+          },
+          970000
+        ],
+        "at": [
+          {
+            "maktabTier": "reduced700"
+          },
+          850000
+        ],
+        "after": [
+          {
+            "maktabTier": "exempt"
+          },
+          10000
+        ]
+      }
+    }
+  }
+}

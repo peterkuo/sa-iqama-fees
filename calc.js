@@ -1,29 +1,43 @@
 'use strict';
 
 // Saudi Arabia (SA) Iqama, Dependent Levy, Maktab Al-Amal & Exit/Re-entry Visa calculator.
-// All monetary math uses integer halalas (1 SAR = 100 halalas) for zero rounding drift.
+// Powered by the compiled self-contained calculator-kit DAG engine & descriptor (exact BigInt halalas).
 // Date calculations use Date.UTC() for DST immunity.
 
+const _SA_KIT = typeof CalculatorKit !== 'undefined'
+  ? CalculatorKit
+  : (typeof require === 'function' ? require('./calc-kit.js') : null);
+const _SA_DESCRIPTOR = typeof CalculatorDescriptor !== 'undefined'
+  ? CalculatorDescriptor
+  : (typeof require === 'function' ? require('./calc-descriptor.js') : null);
+
+if (!_SA_KIT || !_SA_DESCRIPTOR) {
+  throw new Error('calculator-kit runtime or descriptor missing');
+}
+
+const SA_ENGINE = _SA_KIT.createCalculatorEngine(_SA_DESCRIPTOR);
+const _SA_PARAMS = _SA_DESCRIPTOR.params[_SA_DESCRIPTOR.ruleSets[0].paramsRef];
+
 const LAW_META = Object.freeze({
-  region: 'SA',
-  taxYear: '2025-2026',
-  effectiveFrom: '2025-01-01',
-  reviewDue: '2027-01-01',
-  authority: 'Jawazat (General Directorate of Passports) & HRSD / Qiwa',
-  officialUrl: 'https://www.hrsd.gov.sa/'
+  region: _SA_DESCRIPTOR.LAW_META.region,
+  taxYear: _SA_DESCRIPTOR.LAW_META.taxYear,
+  effectiveFrom: _SA_DESCRIPTOR.LAW_META.effectiveFrom,
+  reviewDue: _SA_DESCRIPTOR.LAW_META.reviewDue,
+  authority: _SA_DESCRIPTOR.LAW_META.authority,
+  officialUrl: _SA_DESCRIPTOR.LAW_META.officialUrl
 });
 
 const HALALAS_PER_SAR = 100;
-const DEPENDENT_MONTHLY_HALALAS = 40_000;       // SAR 400.00 / month / dependent
-const IQAMA_PRIVATE_ANNUAL_HALALAS = 65_000;    // SAR 650.00 / year (employer-paid, Labor Law Art. 40)
-const IQAMA_DOMESTIC_ANNUAL_HALALAS = 60_000;   // SAR 600.00 / year (household sponsor)
-const MAKTAB_LICENSE_ANNUAL_HALALAS = 10_000;   // SAR 100.00 / year fixed work permit fee
-const MAKTAB_LEVY_STANDARD_HALALAS = 80_000;    // SAR 800.00 / month (expats > Saudis or 0 Saudis)
-const MAKTAB_LEVY_REDUCED_HALALAS = 70_000;     // SAR 700.00 / month (Saudis >= expats)
-const VISA_SINGLE_BASE_HALALAS = 20_000;        // SAR 200.00 up to 2 months
-const VISA_SINGLE_EXTRA_HALALAS = 10_000;       // SAR 100.00 per additional month
-const VISA_MULTI_BASE_HALALAS = 50_000;         // SAR 500.00 up to 3 months
-const VISA_MULTI_EXTRA_HALALAS = 20_000;        // SAR 200.00 per additional month
+const DEPENDENT_MONTHLY_HALALAS = Number(_SA_PARAMS.dependentMonthlyHalalas);
+const IQAMA_PRIVATE_ANNUAL_HALALAS = Number(_SA_PARAMS.iqamaAnnualByWorker.private.annual);
+const IQAMA_DOMESTIC_ANNUAL_HALALAS = Number(_SA_PARAMS.iqamaAnnualByWorker.domestic.annual);
+const MAKTAB_LICENSE_ANNUAL_HALALAS = Number(_SA_PARAMS.maktabLicenseAnnualHalalas);
+const MAKTAB_LEVY_STANDARD_HALALAS = Number(_SA_PARAMS.maktabMonthlyByTier.standard800.monthly);
+const MAKTAB_LEVY_REDUCED_HALALAS = Number(_SA_PARAMS.maktabMonthlyByTier.reduced700.monthly);
+const VISA_SINGLE_BASE_HALALAS = Number(_SA_PARAMS.visaSingleBaseHalalas);
+const VISA_SINGLE_EXTRA_HALALAS = Number(_SA_PARAMS.visaSingleExtraHalalas);
+const VISA_MULTI_BASE_HALALAS = Number(_SA_PARAMS.visaMultiBaseHalalas);
+const VISA_MULTI_EXTRA_HALALAS = Number(_SA_PARAMS.visaMultiExtraHalalas);
 
 const VALID_PERIODS = Object.freeze([3, 6, 9, 12]);
 const VALID_VISA_TYPES = Object.freeze(['none', 'single', 'multiple']);
@@ -183,82 +197,62 @@ function buildInstallmentSchedule(startIso, renewalMonths, totalDependentEmploye
 
 function calculateFees(rawInput = {}) {
   const input = normalizeInput(rawInput);
-  const {
-    dependents,
-    renewalMonths,
-    visaType,
-    visaMonths,
-    visaTrips,
-    visaIncludeEmployee,
-    visaDependentsCount,
-    workerType,
-    maktabTier,
-    employerDependentPct,
-    employerWorkerVisa,
-    startDate
-  } = input;
+  const evalDate = input.startDate >= _SA_DESCRIPTOR.ruleSets[0].from
+    ? input.startDate
+    : _SA_DESCRIPTOR.LAW_META.effectiveFrom;
 
-  // 1. Dependent Levy: SAR 400 / month / dependent
-  const dependentTotalHalalas = dependents * renewalMonths * DEPENDENT_MONTHLY_HALALAS;
-  const dependentEmployerHalalas = Math.round((dependentTotalHalalas * employerDependentPct) / 100);
-  const dependentEmployeeHalalas = dependentTotalHalalas - dependentEmployerHalalas;
+  const evaluated = SA_ENGINE.evaluate({
+    dependents: String(input.dependents),
+    renewalMonths: String(input.renewalMonths),
+    visaType: input.visaType,
+    visaMonths: String(input.visaMonths),
+    visaTrips: String(input.visaTrips),
+    visaIncludeEmployee: input.visaIncludeEmployee,
+    visaDependentsCount: String(input.visaDependentsCount),
+    workerType: input.workerType,
+    maktabTier: input.maktabTier,
+    employerDependentPct: String(input.employerDependentPct),
+    employerWorkerVisa: input.employerWorkerVisa,
+    startDate: input.startDate
+  }, { evaluationDate: evalDate });
 
-  // 2. Iqama Renewal / Issuance: SAR 650/yr (private) or SAR 600/yr (domestic), exact quarters
-  const iqamaAnnualHalalas = workerType === 'domestic'
-    ? IQAMA_DOMESTIC_ANNUAL_HALALAS
-    : IQAMA_PRIVATE_ANNUAL_HALALAS;
-  const iqamaTotalHalalas = Math.round((iqamaAnnualHalalas * renewalMonths) / 12);
-  const iqamaEmployerHalalas = workerType === 'domestic' ? 0 : iqamaTotalHalalas;
-  const iqamaEmployeeHalalas = iqamaTotalHalalas - iqamaEmployerHalalas;
-
-  // 3. Maktab Al-Amal Work Permit Fee (Private sector only; employer-paid per Art. 40)
-  const maktabLicenseHalalas = workerType === 'domestic'
-    ? 0
-    : Math.round((MAKTAB_LICENSE_ANNUAL_HALALAS * renewalMonths) / 12);
-  const maktabMonthlyHalalas = (workerType === 'domestic' || maktabTier === 'exempt')
-    ? 0
-    : (maktabTier === 'reduced700' ? MAKTAB_LEVY_REDUCED_HALALAS : MAKTAB_LEVY_STANDARD_HALALAS);
-  const maktabLevyHalalas = maktabMonthlyHalalas * renewalMonths;
-  const maktabTotalHalalas = maktabLicenseHalalas + maktabLevyHalalas;
-  const maktabEmployerHalalas = maktabTotalHalalas;
-  const maktabEmployeeHalalas = 0;
-
-  // 4. Exit / Re-entry Visa Fees
-  let perVisaHalalas = 0;
-  if (visaType === 'single') {
-    perVisaHalalas = VISA_SINGLE_BASE_HALALAS + (visaMonths - 2) * VISA_SINGLE_EXTRA_HALALAS;
-  } else if (visaType === 'multiple') {
-    perVisaHalalas = VISA_MULTI_BASE_HALALAS + (visaMonths - 3) * VISA_MULTI_EXTRA_HALALAS;
+  if (!evaluated.actionsAllowed || !evaluated.snapshot) {
+    throw new Error(`sa-iqama-fees calculation failed: ${evaluated.reason || 'invalid'}`);
   }
-  const empVisaCount = visaType === 'none' || !visaIncludeEmployee ? 0 : visaTrips;
-  const depVisaCount = visaType === 'none' ? 0 : visaDependentsCount * visaTrips;
-  const empVisaCostHalalas = empVisaCount * perVisaHalalas;
-  const depVisaCostHalalas = depVisaCount * perVisaHalalas;
-  const visaTotalHalalas = empVisaCostHalalas + depVisaCostHalalas;
-  const visaEmployerHalalas = (workerType !== 'domestic' && employerWorkerVisa) ? empVisaCostHalalas : 0;
-  const visaEmployeeHalalas = visaTotalHalalas - visaEmployerHalalas;
 
-  // Exact integer totals (zero drift conservation)
-  const employeeTotalHalalas =
-    dependentEmployeeHalalas + iqamaEmployeeHalalas + maktabEmployeeHalalas + visaEmployeeHalalas;
-  const employerTotalHalalas =
-    dependentEmployerHalalas + iqamaEmployerHalalas + maktabEmployerHalalas + visaEmployerHalalas;
-  const grandTotalHalalas =
-    dependentTotalHalalas + iqamaTotalHalalas + maktabTotalHalalas + visaTotalHalalas;
+  const out = evaluated.snapshot.outputs;
+  const num = k => _SA_KIT.toSafeIntegerOrThrow(out[k]);
 
-  const monthlyReserveHalalas = Math.round(employeeTotalHalalas / renewalMonths);
-  const quarterlyDependentHalalas = dependents * 3 * DEPENDENT_MONTHLY_HALALAS;
-  const quarterlyDependentEmployeeHalalas = Math.round(
-    (quarterlyDependentHalalas * (100 - employerDependentPct)) / 100
-  );
-  const employeeSharePct = grandTotalHalalas > 0
-    ? Math.round((employeeTotalHalalas * 1000) / grandTotalHalalas) / 10
-    : 0;
-  const employerSharePct = grandTotalHalalas > 0
-    ? +(100 - employeeSharePct).toFixed(1)
-    : 0;
+  const dependentTotalHalalas = num('dependentTotalHalalas');
+  const dependentEmployerHalalas = num('dependentEmployerHalalas');
+  const dependentEmployeeHalalas = num('dependentEmployeeHalalas');
+  const iqamaAnnualHalalas = num('iqamaAnnualHalalas');
+  const iqamaTotalHalalas = num('iqamaTotalHalalas');
+  const iqamaEmployerHalalas = num('iqamaEmployerHalalas');
+  const iqamaEmployeeHalalas = num('iqamaEmployeeHalalas');
+  const maktabLicenseHalalas = num('maktabLicenseHalalas');
+  const maktabMonthlyHalalas = num('maktabMonthlyRateHalalas');
+  const maktabLevyHalalas = num('maktabLevyHalalas');
+  const maktabTotalHalalas = num('maktabTotalHalalas');
+  const maktabEmployerHalalas = num('maktabEmployerHalalas');
+  const maktabEmployeeHalalas = num('maktabEmployeeHalalas');
+  const perVisaHalalas = num('perVisaHalalas');
+  const empVisaCount = num('empVisaCount');
+  const depVisaCount = num('depVisaCount');
+  const totalVisaCount = num('totalVisaCount');
+  const visaTotalHalalas = num('visaTotalHalalas');
+  const visaEmployerHalalas = num('visaEmployerHalalas');
+  const visaEmployeeHalalas = num('visaEmployeeHalalas');
+  const employeeTotalHalalas = num('employeeTotalHalalas');
+  const employerTotalHalalas = num('employerTotalHalalas');
+  const grandTotalHalalas = num('grandTotalHalalas');
+  const monthlyReserveHalalas = num('monthlyReserveHalalas');
+  const quarterlyDependentHalalas = num('quarterlyDependentHalalas');
+  const quarterlyDependentEmployeeHalalas = num('quarterlyDependentEmployeeHalalas');
+  const employeeSharePct = num('employeeShareTenthsPct') / 10;
+  const employerSharePct = num('employerShareTenthsPct') / 10;
 
-  const schedule = buildInstallmentSchedule(startDate, renewalMonths, dependentEmployeeHalalas);
+  const schedule = buildInstallmentSchedule(input.startDate, input.renewalMonths, dependentEmployeeHalalas);
 
   return {
     input,
@@ -290,7 +284,7 @@ function calculateFees(rawInput = {}) {
         perVisaHalalas,
         empVisaCount,
         depVisaCount,
-        totalVisaCount: empVisaCount + depVisaCount
+        totalVisaCount
       }
     },
     totals: {
@@ -304,7 +298,7 @@ function calculateFees(rawInput = {}) {
       employerSharePct
     },
     schedule,
-    renewalEndDate: addMonthsUtcIso(startDate, renewalMonths)
+    renewalEndDate: addMonthsUtcIso(input.startDate, input.renewalMonths)
   };
 }
 
@@ -332,12 +326,7 @@ function formatSarDecimal(halalas) {
 }
 
 function escapeCsvCell(value) {
-  const str = String(value ?? '');
-  const guarded = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  if (/[",\n\r]/.test(guarded)) {
-    return `"${guarded.replaceAll('"', '""')}"`;
-  }
-  return guarded;
+  return _SA_KIT.formatCsvCell(value);
 }
 
 if (typeof module !== 'undefined') {
@@ -355,6 +344,8 @@ if (typeof module !== 'undefined') {
     VISA_SINGLE_EXTRA_HALALAS,
     VISA_MULTI_BASE_HALALAS,
     VISA_MULTI_EXTRA_HALALAS,
+    SA_DESCRIPTOR: _SA_DESCRIPTOR,
+    SA_ENGINE,
     clampInt,
     normalizeStartDate,
     normalizeInput,

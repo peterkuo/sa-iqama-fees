@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SA-IQAMA-AMOUNT-001: SAR monetary parsing in exact integer halalas (2 decimal digits)",
+      "regional": true
+    },
+    "dependentsField": {
+      "kind": "field",
+      "basis": "SA-IQAMA-FIELD-001: Dependents must be integer 0..20; invalid input retracts dependentTotalHalalas",
+      "regional": true
+    },
+    "visaMonthsField": {
+      "kind": "field",
+      "basis": "SA-IQAMA-FIELD-002: Visa months integer 2..12",
+      "regional": true
+    },
+    "visaTripsField": {
+      "kind": "field",
+      "basis": "SA-IQAMA-FIELD-003: Visa trips integer 1..12",
+      "regional": true
+    },
+    "dependentsUpper": {
+      "kind": "boundary",
+      "basis": "SA-IQAMA-BOUND-001: Dependents upper bound 19/20/21",
+      "regional": true
+    },
+    "dependentsZero": {
+      "kind": "boundary",
+      "basis": "SA-IQAMA-BOUND-002: Dependents lower bound 0/1/2",
+      "regional": true
+    },
+    "singleVisaDuration": {
+      "kind": "boundary",
+      "basis": "SA-IQAMA-BOUND-003: Single exit/re-entry visa base 2m + 100 SAR/extra mo",
+      "regional": true
+    },
+    "multiVisaDuration": {
+      "kind": "boundary",
+      "basis": "SA-IQAMA-BOUND-004: Multiple exit/re-entry visa base 3m + 200 SAR/extra mo",
+      "regional": true
+    },
+    "maktabTier": {
+      "kind": "boundary",
+      "basis": "SA-IQAMA-BOUND-005: Maktab Al-Amal tier transitions (800/700/exempt)",
+      "regional": true
+    }
+  }
+}

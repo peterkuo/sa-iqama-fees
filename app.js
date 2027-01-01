@@ -3,6 +3,9 @@
 const el = id => document.getElementById(id);
 const langStorageKey = 'sa-iqama-fees.language';
 const stateStorageKey = 'sa-iqama-fees.state';
+const stateV2StorageKey = 'sa-iqama-fees.state.v2';
+const stateLockKey = 'sa-iqama-fees.state.v2.lock';
+const stateMirrorKey = 'sa-iqama-fees.state.v2.mirror';
 
 const languageSelect = el('language');
 const dialog = document.querySelector('dialog');
@@ -61,24 +64,58 @@ function T() {
   return messages[currentLang()] || messages.en;
 }
 
+function isValidStateV2(candidate) {
+  return Boolean(
+    candidate &&
+    typeof candidate === 'object' &&
+    !Array.isArray(candidate) &&
+    candidate.schemaVersion === 2 &&
+    Number.isInteger(candidate.dependents) &&
+    candidate.dependents >= 0 &&
+    candidate.dependents <= 20 &&
+    [3, 6, 9, 12].includes(candidate.renewalMonths)
+  );
+}
+
+const stateStore = CalculatorKit.createRevisionSafeStorage({
+  appId: 'sa-iqama-fees',
+  legacyKey: stateStorageKey,
+  v2Key: stateV2StorageKey,
+  lockKey: stateLockKey,
+  mirrorReceiptKey: stateMirrorKey,
+  targetSchemaVersion: 2,
+  defaultState: { schemaVersion: 2, ...normalizeInput(SCENARIOS.family2) },
+  validateV2: isValidStateV2,
+  transformV1ToV2: raw => ({ schemaVersion: 2, ...normalizeInput(raw) }),
+  projectV2ToV1: v2 => ({ lossless: true, v1State: normalizeInput(v2) })
+});
+
 function loadState() {
-  let saved = null;
-  try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) saved = JSON.parse(raw);
-  } catch {
-    saved = null;
-  }
-  return normalizeInput(saved || SCENARIOS.family2);
+  const loaded = stateStore.load();
+  return normalizeInput(loaded.state || SCENARIOS.family2);
 }
 
 let state = loadState();
 let activeTab = 'calc';
+let depHintMode = null;
 
 function saveState() {
-  try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
-  } catch {}
+  stateStore.save({ schemaVersion: 2, ...state });
+}
+
+function renderAdjustHint() {
+  const hint = el('adjustHint');
+  if (!hint) return;
+  if (!depHintMode) {
+    hint.hidden = true;
+    hint.textContent = '';
+    return;
+  }
+  const t = T();
+  hint.hidden = false;
+  hint.textContent = depHintMode === 'adopted'
+    ? fmtTpl(t.adjustHintAdopted, { val: state.dependents })
+    : t.adjustHintRange;
 }
 
 function fmtTpl(template, vars) {
@@ -141,6 +178,9 @@ function renderControls() {
   const t = T();
   const active = document.activeElement;
   if (active !== el('dependentsInput')) el('dependentsInput').value = String(state.dependents);
+  el('depMinusBtn').disabled = state.dependents <= 0;
+  el('depPlusBtn').disabled = state.dependents >= 20;
+  renderAdjustHint();
   if (active !== el('visaMonthsInput')) el('visaMonthsInput').value = String(state.visaMonths);
   el('visaMonthsInput').min = state.visaType === 'multiple' ? '3' : '2';
   if (active !== el('visaDepInput')) el('visaDepInput').value = String(state.visaDependentsCount);
@@ -430,7 +470,14 @@ function wireEvents() {
   el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
 
   el('fatalRecoverBtn').onclick = () => {
-    try { localStorage.removeItem(stateStorageKey); } catch {}
+    try {
+      localStorage.removeItem(stateStorageKey);
+      localStorage.removeItem(stateV2StorageKey);
+      localStorage.removeItem(stateLockKey);
+      localStorage.removeItem(stateMirrorKey);
+    } catch {}
+    depHintMode = null;
+    stateStore.load();
     state = normalizeInput(SCENARIOS.family2);
     el('fatalBanner').hidden = true;
     renderAll();
@@ -485,12 +532,18 @@ function wireEvents() {
     btn.onclick = () => {
       const key = btn.dataset.scenario;
       const preset = SCENARIOS[key];
-      if (preset) updateState({ ...preset });
+      if (preset) {
+        depHintMode = null;
+        if (document.activeElement === el('dependentsInput')) el('dependentsInput').blur();
+        updateState({ ...preset });
+      }
     };
   }
 
   el('resetBtn').onclick = () => {
     const snapshot = { ...state };
+    depHintMode = null;
+    if (document.activeElement === el('dependentsInput')) el('dependentsInput').blur();
     updateState({ ...SCENARIOS.family2 });
     showToast(T().resetDone, {
       durationMs: 4200,
@@ -504,6 +557,7 @@ function wireEvents() {
   };
 
   const adjustDep = delta => {
+    depHintMode = null;
     const nextDep = clampInt(state.dependents + delta, 0, 20, state.dependents);
     const prevWasAll = state.visaDependentsCount === state.dependents;
     const nextVisaDep = prevWasAll ? nextDep : Math.min(state.visaDependentsCount, nextDep);
@@ -513,12 +567,27 @@ function wireEvents() {
   el('depPlusBtn').onclick = () => adjustDep(1);
   el('dependentsInput').oninput = e => {
     const raw = e.target.value.trim();
-    if (!raw) return;
+    if (!raw) {
+      depHintMode = null;
+      renderAdjustHint();
+      return;
+    }
+    const num = Number(raw.replaceAll(',', ''));
+    const outOfBounds = Number.isFinite(num) && (num < 0 || num > 20);
+    depHintMode = outOfBounds ? 'range' : null;
     const val = clampInt(raw, 0, 20, state.dependents);
     const prevWasAll = state.visaDependentsCount === state.dependents;
     updateState({ dependents: val, visaDependentsCount: prevWasAll ? val : Math.min(state.visaDependentsCount, val) });
   };
-  el('dependentsInput').onchange = () => renderControls();
+  el('dependentsInput').onchange = () => {
+    if (depHintMode === 'range') depHintMode = 'adopted';
+    renderControls();
+  };
+  el('dependentsInput').addEventListener('blur', () => {
+    if (depHintMode === 'range') depHintMode = 'adopted';
+    el('dependentsInput').value = String(state.dependents);
+    renderAdjustHint();
+  });
 
   for (const btn of document.querySelectorAll('[data-period]')) {
     btn.onclick = () => updateState({ renewalMonths: Number(btn.dataset.period) });

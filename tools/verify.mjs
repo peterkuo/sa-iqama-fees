@@ -442,3 +442,70 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('calculator-kit adapter preserves legacy state migration, lossless rollback mirror, and leap-year schedule', () => {
+  const kit = createRequire(import.meta.url)('../calc-kit.js');
+  const desc = createRequire(import.meta.url)('../calc-descriptor.js');
+  assert.equal(calc.SA_DESCRIPTOR.id, 'sa-iqama-fees');
+  assert.equal(calc.LAW_META.reviewDue, desc.LAW_META.reviewDue);
+
+  // Pre-2025 leap year startDate scheduling still works cleanly
+  const leap = calc.calculateFees({
+    dependents: 2, renewalMonths: 12, visaType: 'single', visaMonths: 2, visaTrips: 1,
+    visaIncludeEmployee: true, visaDependentsCount: 2, workerType: 'private',
+    maktabTier: 'standard800', employerDependentPct: 0, employerWorkerVisa: true,
+    startDate: '2024-02-29'
+  });
+  assert.equal(leap.schedule[0].dueDate, '2024-02-29');
+  assert.equal(leap.schedule[1].dueDate, '2024-05-29');
+  assert.equal(leap.totals.employeeTotalHalalas, 1_000_000);
+
+  // Monthly reserve HALF_UP rounding (20,000 / 12 = 1666.66... -> 1667)
+  const rhu = calc.calculateFees({
+    dependents: 0, renewalMonths: 12, visaType: 'single', visaMonths: 2, visaTrips: 1,
+    visaIncludeEmployee: true, visaDependentsCount: 0, workerType: 'private',
+    maktabTier: 'exempt', employerDependentPct: 0, employerWorkerVisa: false,
+    startDate: '2026-01-01'
+  });
+  assert.equal(rhu.totals.monthlyReserveHalalas, 1667);
+
+  // Non-destructive v1 -> v2 migration -> v2 edit -> lossless v1 rollback mirror -> re-upgrade
+  const mem = new Map();
+  const adapter = {
+    get: k => (mem.has(k) ? mem.get(k) : null),
+    set: (k, v) => { mem.set(k, v); return true; },
+    remove: k => { mem.delete(k); return true; }
+  };
+  const v1Seed = { ...calc.SCENARIOS.family2, dependents: 3, visaDependentsCount: 3, startDate: '2026-03-15' };
+  mem.set('sa-iqama-fees.state', JSON.stringify(v1Seed));
+  const makeStore = () => kit.createRevisionSafeStorage({
+    appId: 'sa-iqama-fees',
+    legacyKey: 'sa-iqama-fees.state',
+    v2Key: 'sa-iqama-fees.state.v2',
+    lockKey: 'sa-iqama-fees.state.v2.lock',
+    mirrorReceiptKey: 'sa-iqama-fees.state.v2.mirror',
+    targetSchemaVersion: 2,
+    defaultState: { schemaVersion: 2, ...calc.normalizeInput(calc.SCENARIOS.family2) },
+    validateV2: c => Boolean(c && c.schemaVersion === 2 && Number.isInteger(c.dependents) && c.dependents >= 0 && c.dependents <= 20),
+    transformV1ToV2: raw => ({ schemaVersion: 2, ...calc.normalizeInput(raw) }),
+    projectV2ToV1: v2 => ({ lossless: true, v1State: calc.normalizeInput(v2) }),
+    adapter
+  });
+  const s1 = makeStore();
+  const loaded = s1.load();
+  assert.equal(loaded.status, 'migrated-v1-to-v2');
+  assert.equal(loaded.state.dependents, 3);
+  assert.equal(JSON.parse(mem.get('sa-iqama-fees.state')).dependents, 3);
+
+  // Edit in v2 -> reflected in both v2 and legacy v1 mirror (safe rollback to v002)
+  const saved = s1.save({ schemaVersion: 2, ...calc.normalizeInput({ ...loaded.state, dependents: 5, visaDependentsCount: 5, renewalMonths: 6 }) });
+  assert.equal(saved.saved, true);
+  assert.equal(JSON.parse(mem.get('sa-iqama-fees.state')).dependents, 5);
+  assert.equal(JSON.parse(mem.get('sa-iqama-fees.state')).renewalMonths, 6);
+
+  // Simulate rollback edit in old v002 (updates legacy key directly), then re-upgrade
+  mem.set('sa-iqama-fees.state', JSON.stringify({ ...JSON.parse(mem.get('sa-iqama-fees.state')), dependents: 4, visaDependentsCount: 4 }));
+  const reloaded = makeStore().load();
+  assert.equal(reloaded.status, 'reupgraded-modified-v1');
+  assert.equal(reloaded.state.dependents, 4);
+});

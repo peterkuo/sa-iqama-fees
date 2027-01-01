@@ -34,9 +34,7 @@
 
 * { box-sizing: border-box; }
 
-@media screen {
-  [hidden] { display: none !important; }
-}
+[hidden] { display: none !important; }
 
 html {
   background: var(--bg);
@@ -419,7 +417,7 @@ button, select, #offline {
 .step-btn:active { background: var(--accent-soft); }
 
 .stepper input {
-  width: 2.8rem;
+  width: 3rem;
   min-width: 0;
   min-height: var(--tap-min);
   border: 0;
@@ -430,13 +428,20 @@ button, select, #offline {
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   padding: 0 4px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .stepper-sm .step-btn {
   min-width: 40px;
   min-height: var(--tap-min);
 }
 .stepper-sm input {
-  width: 2.4rem;
+  width: 2.9rem;
 }
 
 /* Segmented buttons */
@@ -1040,3 +1045,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Preserve compact visuals while reserving a 44px touch target. */
 .chip-btn { min-width: 44px; margin-block: 6px; }
 .chip-btn::after { inset: calc(50% - 22px) -1px; }
+
+.adjust-hint {
+  display: block;
+  margin: -4px 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+.step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

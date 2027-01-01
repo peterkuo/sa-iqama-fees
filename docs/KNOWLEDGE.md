@@ -31,11 +31,15 @@
 
 ### 關鍵決策（為何這樣做）
 - `2026-12-28`｜**預設載入「2 位家屬・12 個月・單次出入境」真實範例**｜沙烏地居留試算不涉及隱私個資，開箱即預載家庭情境讓訪客 1 秒看到個人 vs. 雇主分攤與每月儲蓄目標｜捨棄空白表單。
-- `2026-12-28`｜**`fatalRecoverBtn` 改為就地重設狀態而非 `location.reload()`**｜`offline.html` 白名單檢查禁止任何 `location.reload`；就地清 `localStorage` 並重繪在線上與離線單檔皆可靠。
+- `2026-12-28`｜**`fatalRecoverBtn` 改為就地重設狀態而非 `location.reload()`**｜`offline.html` 白名單檢查禁止任何 `location.reload`；就地清 `localStorage`（`v1`／`v2`／`.lock`／`.mirror`）並重繪在線上與離線單檔皆可靠。
+- `2027-01-01`｜**`calculator-kit` 採開放 `ruleSets`＋保留 `reviewDue: 2027-01-01`**｜若設定 `toExclusive: '2027-01-01'` 會在到期日鎖死試算，違反「跨年黃條提醒但永遠開放」憲法；改採 `[2025-01-01, ∞)` 搭配 `calc.js` 對早於 `2025-01-01` 的排程起始日（如閏年 `2024-02-29`）以 `effectiveFrom` 評估費率，兼顧歷史日期排程測試與不鎖死原則。
+- `2027-01-01`｜**`createRevisionSafeStorage` 沿用既有鍵名並雙向鏡像**｜以 `sa-iqama-fees.state` 作 `legacyKey` 遷移至 `sa-iqama-fees.state.v2`，並透過 `projectV2ToV1` 寫回原鍵，確保升級不失憶且回退舊版（`v002`）仍保有最新修改。
 
 ### 踩坑與解法（防重踩）
-- `2026-12-28`｜**數字輸入框鍵盤退格清空被 `oninput` 夾緊覆寫**｜`oninput` 若立即寫回 `input.value` 會打斷使用者清空重打｜`renderControls()` 跳過 `document.activeElement`，`oninput` 遇空字串先略過、待 `onchange` 再夾緊回填。
+- `2026-12-28`｜**數字輸入框鍵盤退格清空被 `oninput` 夾緊覆寫**｜`oninput` 若立即寫回 `input.value` 會打斷使用者清空重打｜`renderControls()` 跳過 `document.activeElement`，`oninput` 遇空字串先略過、待 `onchange` 再夾緊回填；切換情境／重設時先 `blur()` `#dependentsInput` 避免程式點擊殘留舊字。
 - `2026-12-28`｜**分段按鈕免設冗餘 `id`**｜`verify.mjs` 會掃描所有帶 `id` 的按鈕檢查是否在 JS 被引用，改用 `data-*` 屬性派發事件可避免假性孤兒警報。
+- `2027-01-01`｜**`[hidden]` 須移出 `@media screen` 保護列印（R202）**｜若僅在 `@media screen` 定義 `[hidden] { display: none !important; }`，列印時 `#printScheduleSection[hidden]` 會外洩；移至全域並將 `.print-sheet { display: block !important; }` 置於 `@media print` 後段即可同時顯示 A4 主表並隱藏空分期表。
+- `2027-01-01`｜**阿拉伯語黃條 ISO 日期反序與 `.stepper-sm` 數字裁切**｜`2027-01-01` 置於 RTL 句子會被排成 `01-01-2027`，須加 `\u2066...\u2069`（LTR isolate）；隱藏原生 `input[type=number]` spin arrows 並放寬 `.stepper-sm input` 至 `2.9rem` 避免兩位數（`20`）遭裁切。
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）
 - `2026-12-28`｜不放 `#language` 或 `#moreApps` 至 `<header>`／`<main>`｜會撐高手機頂列（違反 R127 ≤ 56px）或導致誤離試算結果（違反 R110）。

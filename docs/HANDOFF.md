@@ -65,3 +65,20 @@
 ## v002 手機點按範圍
 
 保留次要按鈕外觀，調整 44px 點按範圍與間距。回歸時實際展開收合區，檢查中心與四向邊緣是否命中同一按鈕，並測試離線檔。
+
+- **2026-12-29 v003 本機候選修正 SA-IQAMA-FEES-P3-001**：人數超界顯示範圍與採用值。
+
+## v003 A 軌 `calculator-kit` 同位取代與品質收尾（2027-01-01）
+
+- **目前版號**：`v003 · Beta`（`version.js`: `const RELEASE = 'v003';`；`origin/main` 原 `v002` 將於發布時封存進 `history/v002.html`）。
+- **R0 法規書檢查**：`node tools/check-law-spec.mjs sa-iqama-fees --require-r0-verified` → `R0-VERIFIED`（0 error / 0 warning）。保守保留 `LAW_META.reviewDue = '2027-01-01'`（不因換代順延），`ruleSets` 採開放區間 `[2025-01-01, ∞)` 確保跨過 `reviewDue` 顯示黃條提醒但持續開放試算。
+- **Parity Matrix（零功能閹割）**：
+  - `SA-01` 家屬人頭費、`SA-02` Iqama 續期（商務 650／家務 600）、`SA-03` Maktab Al-Amal（100＋800/700/免）、`SA-04` 出入境簽證（單/多次、人數連動）、`SA-05` 整數 halalas 零尾差守恆、`SA-06` UTC 季度期程與跨年黃條、`SA-07` 快速情境／重設＋復原、`SA-08` 雙語 `[ar, en]` RTL 與說明視窗、`SA-09` A4 列印／複製／CSV 防注入、`SA-12` PWA/SW/離線單檔、`SA-13` 手機 44px 熱區 → **`preserved`**。
+  - `SA-10` `SA-IQAMA-FEES-P3-001`（`#adjustHint` 超界提示與移焦採用值、到界停用 `−`/`+`、雙語化並修正程式點擊情境同步）＋`SA-11` `createRevisionSafeStorage`（沿用 `sa-iqama-fees.state` 無損遷移至 `sa-iqama-fees.state.v2` 並雙向鏡像確保回退 `v002` 零遺失）＋視覺微調（隱藏原生 number spin arrows、加寬 `.stepper-sm input`、阿語黃條日期 LTR isolate `\u2066...\u2069`、全域 `[hidden]` 保護列印 R202）→ **`improved`**。
+- **驗收證據（全綠）**：
+  - **三方對拍（舊引擎 `668ca42` × 新 `calculator-kit` 引擎 × 獨立 LAW-SPEC 公式 Oracle）**：2,000 組確定性邊界／隨機／變形測試 → **0 未決差異**、200 組變形對全過、6/6 突變全數攔截。
+  - `node --test tools/verify.mjs`：**21/21 Pass**（含遷移／回退鏡像、閏年 `2024-02-29` 排程與 `HALF_UP` 月存進位測試）。
+  - `node tools/verify-calc-app.mjs sa-iqama-fees --require-law-spec --smoke`：**PASS**（11/11 Oracle、9/9 R230、byte parity、browser-policy、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates PASS**）。
+  - **雙端截圖與互動實測（Chrome 無頭 CDP，`1280×800` 與 `390×844` EN/AR RTL、`file:// offline.html`、列印模擬）**：桌機 `header=44px, shRatio=1.13, overflowX=false`；手機 `header=44px, shRatio=1.21–1.37, overflowX=false`；`P3-001`（19/20/21/99/blur/0）與列印 `[hidden]` 守衛全過。
+  - **獨立評審團 2.1 自評**：**95 / 100（0 P0 / 0 P1）**。
+- **核心新增產物**：`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/{descriptor.json,calculator-kit.lock.json,calc-kit.css,runtime/*.mjs}`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。
